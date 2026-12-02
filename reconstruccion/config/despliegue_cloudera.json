@@ -1,0 +1,50 @@
+{
+  "contract_version": "despliegue_cloudera_v1",
+  "root": "reconstruccion",
+  "include_directories": [
+    "R",
+    "app/R",
+    "app/www"
+  ],
+  "include_files": [
+    ".Renviron.example",
+    "README.md",
+    "app/app.R",
+    "app/interfaz.R",
+    "app/servidor.R",
+    "config/cloudera.dcf.example",
+    "config/dependencias.csv",
+    "scripts/activar_publicacion.R",
+    "scripts/actualizar_datos_com.R",
+    "scripts/archivar_entrega.R",
+    "scripts/construir_productos_app.R",
+    "scripts/entrenar_agregado.R",
+    "scripts/entrenar_modelo.R",
+    "scripts/extraer_fuentes.R",
+    "scripts/inicializar_derivados_versionados.R",
+    "scripts/materializar_entrega.R",
+    "scripts/predecir_agregado.R",
+    "scripts/preparar_agregado.R",
+    "scripts/publicar_entrega.R",
+    "scripts/publicar_productos.R",
+    "scripts/reconciliar_crudos.R",
+    "scripts/run_app.R",
+    "scripts/validar_entorno_cloudera.R"
+  ],
+  "not_deployed": [
+    "cerebro_rf",
+    "herramientas_migracion",
+    "tareas",
+    "tests",
+    "runtime",
+    "data"
+  ],
+  "legacy_not_operational": [
+    "app/app_com_r03.R",
+    "app/datos_com.R",
+    "app/seleccion_com.R",
+    "scripts/predecir_com.R",
+    "scripts/preparar_datos_com.R",
+    "scripts/scoring_com_incremental.R"
+  ]
+}

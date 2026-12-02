@@ -44,6 +44,15 @@ real ni se publico.
 
 El proyecto nuevo de Cloudera ya tiene el commit inicial `9e23020`. Pasaron el arranque de R y una escritura y lectura de un objeto pequeño en S3. La validación integral de R09 sigue pendiente. Los cambios posteriores al commit están en la copia local. Las notas del 22 de octubre que siguen son un registro histórico.
 
+La primera etapa de limpieza para Cloudera definio
+`config/despliegue_cloudera.json`: codigo operativo incluido y carpetas de
+pruebas, migracion, documentacion, runtime y datos excluidas del despliegue sin
+borrarlas. `scripts/validar_entorno_cloudera.R` valida rutas personales,
+configuracion, paquetes y cliente CML sin conectar ni publicar. Paso
+`CLOUDERA_CODIGO_OK` para 55 archivos; tambien pasaron R02 y R09 local/S3
+simulado. El ejemplo DCF incorpora los cuatro prefijos confirmados y la
+configuracion exige ambos prefijos de salida cuando S3 esta activo.
+
 Fecha: 22 de octubre de 2026.
 
 ## Confirmado al cierre de R05

@@ -26,6 +26,18 @@ R/ingesta/, R/referencias/ y R/features/ incluyen preparacion, asignacion y base
 
 Funciones en R/, ejecución del sistema en scripts/, interfaz en app/, configuración en config/ y pruebas en tests/. Las inspecciones e importaciones del legado viven en herramientas_migracion/, separadas del pipeline. La documentación vigente vive en cerebro_rf/ y el backlog en tareas/. runtime/ conserva muestras y el bundle reducido COM, excluidos de Git.
 
+## Despliegue En Cloudera
+
+El contrato minimo de archivos esta en
+`config/despliegue_cloudera.json`. `tests/`, `herramientas_migracion/`,
+`cerebro_rf/`, `tareas/`, `runtime/` y `data/` permanecen en el repositorio o
+en local, pero no forman parte del despliegue operativo. No se borran.
+
+Antes de conectar S3, ejecutar `RF_VALIDATE_CODE_ONLY=1 Rscript
+scripts/validar_entorno_cloudera.R`. En Cloudera, con variables y paquetes ya
+configurados, ejecutar el mismo script sin ese indicador. El validador no
+conecta, no lee datos y no publica.
+
 La política Git de la raíz excluye por defecto carpetas nuevas. R00 no modifica esa política: existencia en disco no significa que estos documentos estén versionados. Resolver su inclusión en una tarea autorizada antes de depender de Git como respaldo.
 
 

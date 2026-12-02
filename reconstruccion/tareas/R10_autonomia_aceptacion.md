@@ -395,6 +395,21 @@ almacen al calculo de variables y escribir la base en `procesado/`.
 
 Criterios acordados satisfechos y limites registrados; transicion queda pendiente de aprobacion separada.
 
+### Limpieza de despliegue Cloudera - etapa 1 (2026-12-02)
+
+Se agrego `config/despliegue_cloudera.json` como lista explicita del codigo
+operativo. Tests, herramientas de migracion, cerebro, tareas, runtime y datos
+no se borran, pero quedan fuera del despliegue. El ejemplo DCF usa los prefijos
+confirmados de ingesta, procesados y app; la configuracion exige los dos
+prefijos de salida cuando el backend es S3.
+
+Se agrego `scripts/validar_entorno_cloudera.R`. En modo codigo no conecta ni
+lee datos y dio `CLOUDERA_CODIGO_OK` para 55 archivos. El modo completo valida
+selectores, paquetes, interprete Python y `cml.data_v1`, tambien sin conectarse
+a S3. Pasaron las 26 comprobaciones R02 y la regresion R09 local/S3 simulada.
+La etapa 2 debe clasificar y adaptar los entrypoints de scoring y orquestacion;
+no se elimino ni movio ningun archivo.
+
 ## Notas y decisiones pendientes
 
 No cambiar abastecimiento, publicacion o despliegue actual al cerrar esta tarea. La frecuencia/metricas de degradacion, umbrales de promocion y cantidad/plazo de versiones anteriores a retener deben definirse antes de automatizar el reentrenamiento.

@@ -96,8 +96,9 @@ rf_config <- function(root, file = NULL, env = Sys.getenv()) {
     }
   }
   if (values[["PIPELINE_STORAGE_BACKEND"]] == "cloudera_s3") {
+    required(c("PIPELINE_PROCESADO_S3_PREFIX", "PIPELINE_S3_PREFIX"))
     for (key in c("PIPELINE_PROCESADO_S3_PREFIX", "PIPELINE_S3_PREFIX")) {
-      if (nzchar(values[[key]])) prefix(key)
+      prefix(key)
     }
   }
   if (values[["APP_DATA_SOURCE"]] == "cloudera_s3") {

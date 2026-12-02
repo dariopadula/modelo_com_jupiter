@@ -41,7 +41,8 @@ run_tests <- function() {
     INGESTA_INPUT_BACKEND = "cloudera_s3", PIPELINE_STORAGE_BACKEND = "cloudera_s3",
     APP_DATA_SOURCE = "cloudera_s3", PIPELINE_S3_BUCKET = "fixture-bucket",
     INGESTA_S3_PREFIX = "entregas", INGESTA_S3_MANIFEST_KEY = "entregas/manifest.json",
-    PIPELINE_S3_PREFIX = "publicaciones", APP_S3_BUCKET = "fixture-bucket", APP_S3_PREFIX = "publicaciones")
+    PIPELINE_PROCESADO_S3_PREFIX = "procesado", PIPELINE_S3_PREFIX = "publicaciones",
+    APP_S3_BUCKET = "fixture-bucket", APP_S3_PREFIX = "publicaciones")
   remote_config <- rf_config(root, env = remote_env)
   expect_error(rf_config(root, env = c(PIPELINE_STORAGE_BACKEND = "cloudera_s3")))
   for (key in c("../x", "/x", "C:/x", "x//y", "x/../y", "x\\y")) expect_error(rf_object_key(key))

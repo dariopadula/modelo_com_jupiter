@@ -6,10 +6,11 @@ APP_DATA_SOURCE: cloudera_s3
 RF_EXTRACTOR: entrega
 PIPELINE_S3_CONNECTION: S3 Object Store
 PIPELINE_S3_BUCKET: <bucket_fuentes>
-INGESTA_S3_PREFIX: <prefijo_entregas>
-INGESTA_S3_MANIFEST_KEY: <prefijo_entregas>/manifests/<entrega_id>.json
-PIPELINE_S3_PREFIX: <prefijo_pipeline>
+INGESTA_S3_PREFIX: data/AD/app_operativa_rf/ingesta
+INGESTA_S3_MANIFEST_KEY: data/AD/app_operativa_rf/ingesta/manifest.json
+PIPELINE_PROCESADO_S3_PREFIX: data/AD/app_operativa_rf/procesado
+PIPELINE_S3_PREFIX: data/AD/app_operativa_rf/data
 APP_S3_CONNECTION: S3 Object Store
 APP_S3_BUCKET: <bucket_app>
-APP_S3_PREFIX: <prefijo_app>
+APP_S3_PREFIX: data/AD/app_operativa_rf/data
 RF_TIMEZONE: America/Montevideo

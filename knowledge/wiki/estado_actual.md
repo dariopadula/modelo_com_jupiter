@@ -220,6 +220,10 @@ linea ZL del paso 7 esta cerrada; restan COM, pronostico e inferencia.
   publicacion quedan para despues. Consultar el
   [estado de reconstruccion](../../reconstruccion/cerebro_rf/estado_actual.md)
   y la [ficha R10](../../reconstruccion/tareas/R10_autonomia_aceptacion.md).
+  La limpieza de despliegue ya tiene un manifiesto explicito: codigo operativo
+  dentro de `reconstruccion/`, sin datos ni runtime, y conserva tests,
+  migraciones y documentacion fuera del paquete sin borrarlos. El validador
+  estatico paso; scoring y orquestacion integral son la siguiente etapa.
 - El proyecto nuevo de Cloudera ya tiene el commit inicial. El arranque y
   una lectura/escritura en S3 pasaron. La prueba integral sigue pendiente
   en [R09](../../reconstruccion/tareas/R09_acceso_publicacion.md).

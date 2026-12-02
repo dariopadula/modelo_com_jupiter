@@ -1,6 +1,25 @@
 # Ejecución del sistema
 
-Esta carpeta contiene únicamente puntos de entrada del sistema nuevo. El recorrido R04 y la app R08 son verificaciones separadas en esta etapa:
+Esta carpeta contiene puntos de entrada operativos y algunos ejecutables
+históricos conservados como referencia. El manifiesto
+`../config/despliegue_cloudera.json` define cuáles se despliegan.
+
+## Estado del scoring COM
+
+- `predecir_com.R` es legado R03/R04: depende de `runtime/r03_com`, de un
+  `derivados.rds` y de una biblioteca personal de Windows. No se despliega ni
+  debe utilizarse en Cloudera.
+- `scoring_com_incremental.R` es el arnés de validación R05: recibe un paquete
+  RDS completo y no está conectado al almacén Parquet versionado. Tampoco se
+  despliega.
+- `R/operacion/scoring_incremental_com.R` contiene el motor reusable y conserva
+  los controles de cierre COM, frescura de levantes y corte de las 01:00 de
+  Montevideo.
+- Falta el punto de entrada operativo que lea la versión activa de derivados,
+  el modelo activo y el estado previo. Ese ejecutor se incorporará antes de
+  declarar completo el pipeline de Cloudera.
+
+El recorrido R04 y la app R08 son verificaciones separadas en esta etapa:
 
 1. `preparar_datos_com.R` prepara fuentes crudas o reutiliza tablas históricas preparadas y construye asignaciones, base y features propias.
 2. `inicializar_derivados_versionados.R` incorpora una carpeta Parquet completa
@@ -9,7 +28,8 @@ Esta carpeta contiene únicamente puntos de entrada del sistema nuevo. El recorr
 3. `actualizar_datos_com.R` continua ese almacen con un bloque crudo contiguo.
    Escribe objetos nuevos solo para los meses afectados, reutiliza las
    particiones restantes en el manifiesto y activa la version al final.
-4. `predecir_com.R` consume las features R04 con validación vigente y el bundle fijo, calcula scores y genera `producto_com_actual.rds`.
+4. `predecir_com.R` conserva la reproducción histórica R03/R04 y no forma parte
+   del flujo operativo actual.
 5. `run_app.R` abre la interfaz completa R08 sobre su publicacion local; todavía no consume `producto_com_actual.rds`. La coordinación de ambos recorridos se resolverá en R10.
 
 R08 tiene un piloto importado de dos fechas en `runtime/r08_app/publicacion_piloto`. Para iniciarlo desde `reconstruccion/`:

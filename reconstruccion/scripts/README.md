@@ -15,9 +15,14 @@ históricos conservados como referencia. El manifiesto
 - `R/operacion/scoring_incremental_com.R` contiene el motor reusable y conserva
   los controles de cierre COM, frescura de levantes y corte de las 01:00 de
   Montevideo.
-- Falta el punto de entrada operativo que lea la versión activa de derivados,
-  el modelo activo y el estado previo. Ese ejecutor se incorporará antes de
-  declarar completo el pipeline de Cloudera.
+- `inicializar_scoring_com.R` crea exclusivamente el primer estado operativo:
+  exige un día explícito, verifica derivados, cierres y modelo activos, lee
+  solo las columnas de estado de las particiones de features necesarias y
+  activa un snapshot sin predicciones históricas. No reemplaza un estado ya
+  existente ni ejecuta el scoring incremental.
+- Falta el punto de entrada incremental que continúe desde el estado activo.
+  Ese ejecutor se incorporará antes de declarar completo el pipeline de
+  Cloudera.
 
 El contrato previo a ese ejecutor está en
 `../config/contrato_scoring_com.json`. Fija los punteros versionados, el origen
@@ -46,6 +51,11 @@ vuelve a verificar hashes y conteos antes de devolver el snapshot.
 preflight sin puntuar ni escribir: conecta derivados, entrega archivada,
 modelo activo y estado previo. Devuelve un bloqueo explícito si falta cierre,
 modelo o día inicial; con S3 usa el mismo comando y la configuración Cloudera.
+
+`inicializar_scoring_com.R <almacen_local_o_cache> <bootstrap_day>` ejecuta el
+bootstrap confirmado por ese día y publica el primer snapshot inmutable. Debe
+usarse una sola vez, después de revisar el preflight; no entrena, no puntúa y
+no infiere predicciones históricas.
 
 El recorrido R04 y la app R08 son verificaciones separadas en esta etapa:
 

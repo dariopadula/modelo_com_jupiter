@@ -1,6 +1,6 @@
 {
   "contract_version": "scoring_com_operativo_v1",
-  "status": "contrato_definido_ejecutor_pendiente",
+  "status": "bootstrap_disponible_ejecutor_incremental_pendiente",
   "storage_role": "archive",
   "required_inputs": {
     "processed_pointer": "derivados/current.json",

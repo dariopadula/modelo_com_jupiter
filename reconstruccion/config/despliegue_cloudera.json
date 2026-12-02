@@ -22,6 +22,7 @@
     "scripts/entrenar_agregado.R",
     "scripts/entrenar_modelo.R",
     "scripts/extraer_fuentes.R",
+    "scripts/inicializar_scoring_com.R",
     "scripts/inicializar_derivados_versionados.R",
     "scripts/materializar_entrega.R",
     "scripts/predecir_agregado.R",

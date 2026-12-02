@@ -38,6 +38,9 @@ solo reutiliza archivos cuyo hash siga siendo válido.
 cierre COM suficiente para D−2, versión de derivados y modelo activo. No
 inventa predicciones históricas. También valida el manifiesto inmutable de las
 tres tablas Parquet (`state`, `predictions`, `controls`) y su puntero actual.
+La escritura usa objetos identificados por SHA-256, publica el manifiesto
+`ready` y reemplaza `scoring/com/current.json` únicamente al final. La lectura
+vuelve a verificar hashes y conteos antes de devolver el snapshot.
 
 El recorrido R04 y la app R08 son verificaciones separadas en esta etapa:
 

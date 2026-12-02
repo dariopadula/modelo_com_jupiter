@@ -24,7 +24,8 @@ rf_config <- function(root, file = NULL, env = Sys.getenv()) {
   defaults <- c(RF_ENVIRONMENT = "local", RF_RUNTIME_PATH = "runtime", INGESTA_INPUT_BACKEND = "local",
     PIPELINE_STORAGE_BACKEND = "local", APP_DATA_SOURCE = "local", RF_EXTRACTOR = "entrega",
     PIPELINE_S3_CONNECTION = "S3 Object Store", PIPELINE_S3_BUCKET = "", INGESTA_S3_PREFIX = "",
-    INGESTA_S3_MANIFEST_KEY = "", PIPELINE_S3_PREFIX = "", APP_S3_CONNECTION = "S3 Object Store",
+    INGESTA_S3_MANIFEST_KEY = "", PIPELINE_PROCESADO_S3_PREFIX = "", PIPELINE_S3_PREFIX = "",
+    APP_S3_CONNECTION = "S3 Object Store",
     APP_S3_BUCKET = "", APP_S3_PREFIX = "", IMPALA_JDBC_JAR = "", IMPALA_JDBC_URL = "",
     RF_TIMEZONE = "America/Montevideo")
   values <- defaults
@@ -95,8 +96,9 @@ rf_config <- function(root, file = NULL, env = Sys.getenv()) {
     }
   }
   if (values[["PIPELINE_STORAGE_BACKEND"]] == "cloudera_s3") {
-    required("PIPELINE_S3_PREFIX")
-    prefix("PIPELINE_S3_PREFIX")
+    for (key in c("PIPELINE_PROCESADO_S3_PREFIX", "PIPELINE_S3_PREFIX")) {
+      if (nzchar(values[[key]])) prefix(key)
+    }
   }
   if (values[["APP_DATA_SOURCE"]] == "cloudera_s3") {
     required(c("APP_S3_CONNECTION", "APP_S3_BUCKET", "APP_S3_PREFIX"))

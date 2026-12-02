@@ -68,7 +68,7 @@ rf_validate_delivery <- function(manifest, context_days = 90L, require_closed = 
       !manifest$status %in% c("lista", "validada") ||
       !identical(manifest$timezone, "America/Montevideo") ||
       is.null(manifest$schema_version)) stop("Contrato de entrega invalido")
-  rf_delivery_time(manifest$extract_timestamp)
+  extract_time <- rf_delivery_time(manifest$extract_timestamp)
   rf_version_id(manifest$delivery_id)
   for (family in c("com", "levante")) {
     item <- manifest[[family]]
@@ -76,9 +76,10 @@ rf_validate_delivery <- function(manifest, context_days = 90L, require_closed = 
       "max_event_timestamp", "partitions_replaced", "row_count_by_partition", "replacement_scope_by_partition", "objects")
     if (!all(required %in% names(item))) stop("Faltan campos de entrega en ", family)
     months <- rf_months(item$partitions_replaced)
+    scopes <- unlist(item$replacement_scope_by_partition)
     if (!setequal(names(item$row_count_by_partition), months) ||
-        !setequal(names(item$replacement_scope_by_partition), months) ||
-        any(unlist(item$replacement_scope_by_partition) != "complete") ||
+        !setequal(names(scopes), months) ||
+        any(!scopes %in% c("complete", "month_to_date")) ||
         anyNA(unlist(item$row_count_by_partition)) || any(unlist(item$row_count_by_partition) < 0)) {
       stop("Particion parcial o conteos incompatibles: ", family)
     }
@@ -90,6 +91,26 @@ rf_validate_delivery <- function(manifest, context_days = 90L, require_closed = 
     available_time <- rf_delivery_time(available)
     if (!is.null(closed) && as.Date(closed) > as.Date(available_time, tz = "America/Montevideo")) stop("Cierre posterior a disponibilidad")
     objects <- rf_delivery_objects(item)
+    open_months <- names(scopes)[scopes == "month_to_date"]
+    if (length(open_months)) {
+      # El mes abierto cubre desde el dia 1 hasta el corte declarado de la fuente.
+      available_month <- format(available_time, "%Y%m", tz = "America/Montevideo")
+      if (!identical(open_months, available_month) || available_time > extract_time ||
+          any(months > available_month)) {
+        stop("Mes abierto incompatible con el corte de la entrega: ", family)
+      }
+      if (!is.null(item$max_event_timestamp) &&
+          rf_delivery_time(item$max_event_timestamp) > available_time) {
+        stop("Evento posterior al corte de la entrega: ", family)
+      }
+      # El manifiesto y los objetos deben corresponder a la misma extraccion.
+      for (object in objects) {
+        if (!is.character(object$md5) || length(object$md5) != 1L ||
+            !grepl("^[0-9a-f]{32}$", object$md5)) {
+          stop("La entrega de mes abierto requiere checksum por objeto: ", family)
+        }
+      }
+    }
     covered <- unique(unlist(lapply(objects, function(x) as.character(unlist(x$partitions)))))
     needed <- if (family == "levante") rf_context_months(months, context_days) else months
     if (length(setdiff(needed, covered))) stop("Faltan particiones o contexto: ", family)

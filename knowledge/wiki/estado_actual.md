@@ -50,6 +50,19 @@ agregado diario de reclamos COM (T028) y su linea inferencial (T029):
 - auditoria territorial de Zona Limpia: el campo `municipio` original esta
   incompleto, pero la asignacion espacial del cluster recupera visitas del
   Municipio B desde `2025-09-11` y cobertura diaria intensa desde `2026-05-14`.
+- cierre de T013: correspondencia COM-ZL y propension recalculadas incluyendo
+  B. La tasa cruda COM dado problema ZL cambia de `10,55 %` a `10,65 %` y la
+  conclusion de baja correspondencia se mantiene.
+- cierre de T026: la sensibilidad a B no altera el orden de candidatos ZL;
+  `operativo_segmento_demografia` queda congelado como finalista
+  complementario y el test permanece sellado.
+- la estrategia mensual de ventanas moviles ZL ya esta implementada: seis meses
+  es principal provisional y tres meses es challenger sujeto a cobertura. La
+  implementacion no promociona modelos ni cambia la app.
+- T034 esta finalizada: el contrato `fuentes_v2` y los selectores independientes
+  permiten llevar una misma entrega local o S3 hasta T033. La equivalencia se
+  valido con S3 simulado; las ubicaciones y la prueba real de ingesta en
+  Cloudera quedan reservadas para T040.
 
 ## Lectura Actual
 
@@ -123,10 +136,9 @@ entrenamiento y validacion. La seleccion de finalistas permanece abierta y el
 test se representa como una franja vacia, sin observaciones, predicciones ni
 metricas. Para ZL, `operativo_segmento_demografia` agrega poblacion, hogares y
 viviendas sin territorio nominal y mejora el AUC a `0,6107`; queda como
-candidato principal mas transportable. `amplio_actual` permanece como benchmark
-territorial por el riesgo de aprender patrones de seleccion geografica. Los
-analisis que excluyeron B deben recalcularse con municipio asignado por cluster
-antes de reinterpretarlos.
+candidato complementario congelado. `amplio_actual` permanece como benchmark
+territorial por el riesgo de aprender patrones de seleccion geografica. La
+linea ZL del paso 7 esta cerrada; restan COM, pronostico e inferencia.
 
 ## Restricciones Actuales
 
@@ -188,15 +200,65 @@ antes de reinterpretarlos.
 
 ## Proximos Pasos Probables
 
-- Recalcular los diagnosticos historicos de Zona Limpia que excluyeron Municipio
-  B, usando el municipio asignado espacialmente al cluster (T013).
+### Retomar despues del avance 2026-11-28
+
+- Reconstruccion: la preparacion por bloques paso el cotejo real exacto del
+  13-14/09 y la tarea 1 de la auditoria quedo cerrada. Las tareas 2A y 2B
+  implementaron archivo idempotente y conciliacion versionada de crudos en
+  aislamiento local/S3 simulado. El bootstrap 2C cotejo las 42 particiones
+  reales y quedo cerrado. La preparacion historica usa joins temporales en vez
+  de reconstruir cada dia y paso R04 mas el cotejo real exacto del 13-14/09.
+  La corrida completa dio `HISTORICO_VALIDO_OK`: 4.811.463 filas, 9.168
+  clusters y 621 dias continuos hasta el 14/09/2026. El primer incremento
+  local ya tiene ejecutable y prueba rapida equivalente al calculo continuo.
+  La salida real hasta el 08/10 se migro a Parquet mensual y el actualizador
+  ya no genera RDS completos. El almacen procesado usa objetos inmutables,
+  manifiestos versionados y un puntero actual; cada incremento reemplaza solo
+  los meses afectados y reutiliza los demas. La importacion real de octubre al
+  almacen versionado sigue pendiente. Los prefijos
+  confirmados separan `ingesta`, `procesado` y `data`; checkpoint, scoring y
+  publicacion quedan para despues. Consultar el
+  [estado de reconstruccion](../../reconstruccion/cerebro_rf/estado_actual.md)
+  y la [ficha R10](../../reconstruccion/tareas/R10_autonomia_aceptacion.md).
+- El proyecto nuevo de Cloudera ya tiene el commit inicial. El arranque y
+  una lectura/escritura en S3 pasaron. La prueba integral sigue pendiente
+  en [R09](../../reconstruccion/tareas/R09_acceso_publicacion.md).
+
+### Registro del cierre 2026-10-22
+
+- Reconstruccion: R00-R08 finalizadas en sus alcances documentados. R09 en
+  proceso, con implementacion y validacion local/S3 simulada aprobadas;
+  comprobacion real Impala/S3 y app remota diferida por el usuario hasta que
+  existan los datos de ingesta y accesos confirmados. R10 no iniciado.
+  Configuracion reunida en reconstruccion/.Renviron.example y validada;
+  --vanilla no carga .Renviron. Entrada: [estado propio](../../reconstruccion/cerebro_rf/estado_actual.md)
+  e [indice R](../../reconstruccion/tareas/index.md). No repetir auditoria,
+  entrenamientos ni reconstruccion historica para retomar.
+- Version original: T034 finalizada y T035-T040 pendientes se conservan en
+  [plan local/S3](../../tareas/PLAN_pipeline_local_s3.md) y TAREAS.md. No se
+  trasladan al cerebro nuevo ni se dan por resueltas con avances R.
+- Elegir explicitamente linea y tarea al retomar. Esta sesion no cambio modelos,
+  app ni publicaciones originales. No abrir test T032 ni promover candidatos.
+- reconstruccion/ sigue ignorada por .gitignore: guardado en disco confirmado,
+  inclusion en Git pendiente; no confundir documentacion local con respaldo Git.
+
+### Backlog de la version original
+
+- Para cerrar la operacion diaria local/S3, continuar con T035 y luego T036 ->
+  T040, una ficha por vez. T034 ya fijo el contrato y los selectores en
+  `.Renviron`; las ubicaciones S3 siguen como placeholders hasta que las defina
+  el equipo de datos. Esta secuencia no autoriza abrir el test ni promover
+  modelos automaticamente.
+
+- T026 esta finalizada y el reentrenamiento mensual ya esta implementado.
+  Definir mas adelante recalibracion y monitoreo ZL antes de cualquier uso
+  operativo.
 - Definir el contrato conceptual conjunto COM/ZL y una visualizacion que muestre coincidencias y divergencias sin crear implicitamente un unico target (T024).
 - Definir que accion operativa soportara la app: seleccion de clusters, dibujo de zonas, agrupacion sugerida o recorridos, junto con restricciones y metricas de campo (T025).
-- Reevaluar y consolidar el modelo ZL despues de auditar el efecto de reincorporar
-  Municipio B mediante la asignacion espacial (T026).
 - Fortalecer pruebas de contratos, frescura, leakage y monitoreo multi-modelo antes de ampliar el uso operativo (T027).
 - Comparar el modelo ZL puro contra ajustes por propension de visita.
-- Profundizar calibracion, lift y estabilidad temporal del modelo ZL puro.
+- Para T032, congelar las lineas COM, pronostico agregado e inferencia antes de
+  abrir el test; la linea ZL ya esta congelada.
 - Para T029, conservar `q30 + ciclo anual` como candidato inferencial provisorio.
   La exploracion agregada con clima `D-1` no produjo una mejora estable y el
   viento maximo mantuvo una asociacion negativa dificil de sostener. No repetir
@@ -221,10 +283,8 @@ antes de reinterpretarlos.
   mapas se verificaron en Cloudera; ver la ficha T030.
 - Para T029, acordar la presentacion sustantiva de los efectos y fijar cualquier
   nueva especificacion climatica antes de repetir el bootstrap.
-- Determinar que resultados y modelos ZL historicos cambian al reincorporar
-  Municipio B con el criterio espacial corregido.
-- Profundizar `operativo_segmento_demografia` con repeticiones random por dia,
-  sensibilidad sin variables redundantes y calibracion/lift.
+- Mantener `operativo_segmento_demografia` como complemento y no reseleccionar
+  despues de abrir el test.
 - La referencia anterior conserva tabla de estrategias y mapa categorico.
   En v2 se acordo comparar dos distribuciones territoriales en hexagonos,
   sin exigir coincidencia por cluster; validar esta nueva lectura visual.

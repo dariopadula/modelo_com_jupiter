@@ -79,6 +79,23 @@ run_tests <- function() {
   expect_error(rf_validate_delivery(bad))
   bad <- manifest; bad$com$replacement_scope_by_partition[[1L]] <- "partial"
   expect_error(rf_validate_delivery(bad))
+
+  # Un acumulado de enero puede habilitar el scoring sin esperar fin de mes.
+  open_delivery <- manifest
+  for (family in c("com", "levante")) {
+    open_delivery[[family]]$replacement_scope_by_partition[["202601"]] <- "month_to_date"
+  }
+  rf_validate_delivery(open_delivery)
+  bad <- open_delivery
+  bad$com$available_through_timestamp <- "2026-02-01 01:00:00"
+  expect_error(rf_validate_delivery(bad))
+  bad <- open_delivery
+  bad$com$max_event_timestamp <- "2026-01-21 02:00:00"
+  expect_error(rf_validate_delivery(bad))
+  bad <- open_delivery
+  bad$levante$objects[[1L]]$md5 <- NULL
+  expect_error(rf_validate_delivery(bad))
+
   bad <- manifest; bad$levante$objects <- bad$levante$objects[-1L]
   expect_error(rf_validate_delivery(bad))
   invalid_request <- request

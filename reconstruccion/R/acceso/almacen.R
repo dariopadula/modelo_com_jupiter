@@ -48,8 +48,9 @@ rf_cml_ops <- function(connection) {
 # Resuelve un almacen segun su propietario; los tres selectores son independientes.
 rf_store <- function(config, role, local_root, ops = NULL) {
   values <- config$values
-  selector <- switch(role, input = "INGESTA_INPUT_BACKEND", pipeline = "PIPELINE_STORAGE_BACKEND",
-    app = "APP_DATA_SOURCE", stop("Propietario de almacen desconocido"))
+  selector <- switch(role, input = "INGESTA_INPUT_BACKEND", archive = "PIPELINE_STORAGE_BACKEND",
+    pipeline = "PIPELINE_STORAGE_BACKEND", app = "APP_DATA_SOURCE",
+    stop("Propietario de almacen desconocido"))
   backend <- values[[selector]]
   if (backend == "local") {
     dir.create(local_root, recursive = TRUE, showWarnings = FALSE)
@@ -57,11 +58,20 @@ rf_store <- function(config, role, local_root, ops = NULL) {
   }
   connection <- values[[if (role == "app") "APP_S3_CONNECTION" else "PIPELINE_S3_CONNECTION"]]
   bucket <- values[[if (role == "app") "APP_S3_BUCKET" else "PIPELINE_S3_BUCKET"]]
-  prefix <- values[[switch(role, input = "INGESTA_S3_PREFIX", pipeline = "PIPELINE_S3_PREFIX",
-    app = "APP_S3_PREFIX")]]
+  prefix_key <- switch(role, input = "INGESTA_S3_PREFIX",
+    archive = "PIPELINE_PROCESADO_S3_PREFIX", pipeline = "PIPELINE_S3_PREFIX",
+    app = "APP_S3_PREFIX")
+  prefix <- values[[prefix_key]]
+  if (!nzchar(prefix)) stop("Falta valor definitivo para ", prefix_key)
   rf_object_key(prefix)
   if (is.null(ops)) ops <- rf_cml_ops(connection)
   list(backend = backend, bucket = bucket, prefix = prefix, ops = ops)
+}
+
+# Comprueba una clave exacta sin confundirla con otros objetos del mismo prefijo.
+rf_store_has <- function(store, key) {
+  rf_object_key(key)
+  key %in% rf_store_list(store, key)
 }
 
 # Lista solo un prefijo del almacen; devuelve claves relativas al propietario.

@@ -3,8 +3,14 @@
 Esta carpeta contiene únicamente puntos de entrada del sistema nuevo. El recorrido R04 y la app R08 son verificaciones separadas en esta etapa:
 
 1. `preparar_datos_com.R` prepara fuentes crudas o reutiliza tablas históricas preparadas y construye asignaciones, base y features propias.
-2. `predecir_com.R` consume las features R04 con validación vigente y el bundle fijo, calcula scores y genera `producto_com_actual.rds`.
-3. `run_app.R` abre la interfaz completa R08 sobre su publicacion local; todavía no consume `producto_com_actual.rds`. La coordinación de ambos recorridos se resolverá en R10.
+2. `inicializar_derivados_versionados.R` incorpora una carpeta Parquet completa
+   como primera version inmutable, construye el checkpoint de contexto y activa
+   `derivados/current.json` al final.
+3. `actualizar_datos_com.R` continua ese almacen con un bloque crudo contiguo.
+   Escribe objetos nuevos solo para los meses afectados, reutiliza las
+   particiones restantes en el manifiesto y activa la version al final.
+4. `predecir_com.R` consume las features R04 con validación vigente y el bundle fijo, calcula scores y genera `producto_com_actual.rds`.
+5. `run_app.R` abre la interfaz completa R08 sobre su publicacion local; todavía no consume `producto_com_actual.rds`. La coordinación de ambos recorridos se resolverá en R10.
 
 R08 tiene un piloto importado de dos fechas en `runtime/r08_app/publicacion_piloto`. Para iniciarlo desde `reconstruccion/`:
 
@@ -29,6 +35,29 @@ Si se modifican los derivados del bloque piloto, renovar su validación con test
 Todavía no es el pipeline completo: el ejecutor integral se construye/verifica en R10. R06-R08 finalizadas; R09 implementada con validacion remota pendiente. R05 aporta el motor incremental COM con validacion local acotada.
 
 R09 agrega `extraer_fuentes.R`, `publicar_entrega.R`, `materializar_entrega.R`, `publicar_productos.R` y `activar_publicacion.R`. Los tres selectores de backend son independientes. Publicar productos no activa automaticamente salvo argumento `activar`; rollback explicito con `activar_publicacion.R <almacen_local> restaurar`. Requisitos, limites y comandos reales aislados en [R09](../cerebro_rf/acceso_publicacion_r09.md). No ejecutar placeholders ni asumir que una prueba simulada demuestra acceso remoto.
+
+La tarea 2A agrega `archivar_entrega.R`: valida y materializa `fuentes_v2`,
+archiva objetos inmutables bajo `archivo/<delivery_id>/` y confirma el
+manifiesto al final. Una repeticion identica devuelve `sin_cambios`; el mismo
+ID con contenido distinto se rechaza. No reconcilia `crudos/` ni calcula
+derivados. El comparador puntual de la tarea 1 vive en
+`herramientas_migracion/cotejar_derivados_com.R`, fuera de los ejecutables
+operativos.
+
+La tarea 2B agrega `reconciliar_crudos.R <delivery_id> <raiz_local_almacen>`.
+Consume una entrega ya archivada, valida y prepara las particiones en staging,
+escribe objetos inmutables y un inventario versionado, y activa al final
+`crudos/current.json`. Una cobertura parcial reemplaza solo su intervalo. El
+comando no construye checkpoint, features, scores ni publicaciones.
+
+La tarea 2C agrega `inicializar_pipeline_local.R`. Inicializa una raiz nueva
+desde los dos Parquet originales, llama a 2A/2B y coteja las particiones
+canonicas contra una referencia. No modifica `data/crudos` ni usa S3.
+
+`convertir_derivados_parquet.R` migra una salida RDS heredada al mismo contrato
+particionado completo. Es una herramienta de transicion; luego
+`inicializar_derivados_versionados.R` incorpora esas particiones al almacen
+inmutable que usa el actualizador.
 
 Pruebas en [tests/](../tests/); importaciones y comparaciones de migración en [herramientas_migracion/](../herramientas_migracion/). Esas herramientas no se llaman desde la ejecución operacional.
 

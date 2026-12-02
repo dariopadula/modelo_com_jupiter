@@ -1,5 +1,49 @@
 # Estado actual
 
+## Retomar despues del 26 de noviembre de 2026
+
+La tarea 1 de la auditoria quedo cerrada. La corrida nueva del 13 y 14 de
+septiembre genero 15.003 filas y dio `R10_COTEJO_REAL_OK`: asignaciones, base y
+features identicas a la referencia. El contexto de 90 dias mas estado previo
+redujo 3.766.042 filas a 611.445 y la suma medida de etapas fue 789,43 s. La
+[guia de regeneracion](comandos_regeneracion.md) usa ahora un comparador R
+estable.
+
+Las tareas 2A, 2B y 2C quedaron cerradas en alcance local/S3 simulado. 2A fijo la
+cobertura explicita y el archivo inmutable bajo `archivo/<delivery_id>/`. 2B
+agrego staging, particiones canonicas direccionadas por contenido, inventarios
+versionados y activacion final mediante `crudos/current.json`. Preserva filas
+fuera del intervalo `month_to_date`, meses no afectados y la version anterior
+si una corrida falla antes de activar. Pasaron `T2_ARCHIVO_CRUDOS_OK`,
+`T2_RECONCILIACION_CRUDOS_OK` y la regresion R09. Las pruebas usaron almacenes
+temporales. 2C incorporo los originales al almacen local y cotejo 42
+particiones: `T2_BOOTSTRAP_LOCAL_OK`, 2.116.835 filas COM y 3.766.042 levantes.
+
+La preparacion historica ya no reconstruye una tabla por dia. Usa cambios por
+`fecha_fact` y joins temporales para resolver todos los cortes de la 01:00. Paso
+R04 y el cotejo real del 13-14/09 dio `R10_COTEJO_REAL_OK` exacto en
+asignaciones, base y features. La carga completa termino en 43 min 42 s y dio
+`HISTORICO_VALIDO_OK`: 689.923 asignaciones, 4.811.463 filas de base/features,
+9.168 clusters y 621 dias continuos hasta el 14/09/2026. La actualizacion de
+octubre ya tiene un ejecutable local que continua el historico sin recalcular
+el prefijo. Paso `T2_INCREMENTO_DATOS_OK` contra un calculo continuo, incluida
+la preservacion de asignaciones, base y features, repeticion y rechazo de un
+rango discontinuo. La corrida real 15/09-08/10 queda a cargo del usuario;
+checkpoint, scoring y publicacion siguen pendientes.
+
+La salida hasta el 08/10 se convirtio en 2 min 25 s a
+`data/procesado/parquet_octubre_20261130_174221`: assignments, base y features
+particionadas por mes, manifiesto y checkpoint pequeno. El actualizador acepta
+ahora un almacen versionado con puntero `derivados/current.json`. Cada
+incremento crea objetos inmutables solo para los meses afectados, conserva en
+el manifiesto las referencias a los meses restantes y activa al final. Pasaron
+`DERIVADOS_PARQUET_OK` y `DERIVADOS_VERSIONADOS_OK`; el segundo verifico que un
+mes no afectado conserva exactamente su `object_key`. La carpeta real de
+octubre aun no se importo al almacen versionado; no se ejecuto otra corrida
+real ni se publico.
+
+El proyecto nuevo de Cloudera ya tiene el commit inicial `9e23020`. Pasaron el arranque de R y una escritura y lectura de un objeto pequeño en S3. La validación integral de R09 sigue pendiente. Los cambios posteriores al commit están en la copia local. Las notas del 22 de octubre que siguen son un registro histórico.
+
 Fecha: 22 de octubre de 2026.
 
 ## Confirmado al cierre de R05

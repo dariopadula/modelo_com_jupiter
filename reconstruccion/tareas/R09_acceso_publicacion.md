@@ -33,6 +33,13 @@ Separar origen/destino; probar fixtures; incorporar conexiones reales solo con u
 
 ## Validacion
 
+La entrega diaria puede declarar `month_to_date` para el mes correspondiente
+al corte de cada fuente. Representa el acumulado desde el dia 1 hasta
+`available_through_timestamp`. El manifiesto conserva `complete_through`
+como marca independiente y exige MD5 por objeto del acumulado. Los meses
+historicos conservan `complete`. La materializacion valida y descarga los
+insumos. La fusion con el historico y la ejecucion diaria corresponden a R10.
+
 Matriz local/S3; fallo/recuperacion; una version por lectura; cierre desconocido rechazado; comprobacion remota separada.
 
 Estado de validacion: matriz local/S3 simulada, fallos/recuperacion, integridad, lector fijo, extraccion sin red y app versionada implementados y probados. Regresion R08 y 26 comprobaciones R02 aprobadas. CLI local de publicacion/activacion aprobado. Pendientes obligatorios: consulta real Impala, lectura/escritura S3 real y app sobre esa publicacion. El usuario confirmo que aun no hay ubicaciones ni acceso; no se ejecutaron conexiones remotas.

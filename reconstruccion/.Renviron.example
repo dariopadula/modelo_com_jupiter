@@ -45,20 +45,22 @@ RF_OPEN_BROWSER=1
 # PIPELINE_S3_CONNECTION="S3 Object Store"
 # PIPELINE_S3_BUCKET="<bucket_confirmado>"
 
-# Entrada cruda: prefijo de una entrega concreta y su manifiesto listo.
+# Entrada cruda: bandeja de la entrega vigente y su manifiesto listo.
 # Requerido solamente con INGESTA_INPUT_BACKEND=cloudera_s3.
-# INGESTA_S3_PREFIX="<prefijo_aislado_entrega>"
-# INGESTA_S3_MANIFEST_KEY="<prefijo_aislado_entrega>/manifest.json"
+# INGESTA_S3_PREFIX="data/AD/app_operativa_rf/ingesta"
+# INGESTA_S3_MANIFEST_KEY="data/AD/app_operativa_rf/ingesta/manifest.json"
 
 # Salida del pipeline: versiones e indicador current.json dentro de este prefijo.
 # Requerido solamente con PIPELINE_STORAGE_BACKEND=cloudera_s3.
-# PIPELINE_S3_PREFIX="<prefijo_aislado_publicaciones>"
+# El archivo de crudos usa un prefijo independiente de las publicaciones.
+# PIPELINE_PROCESADO_S3_PREFIX="data/AD/app_operativa_rf/procesado"
+# PIPELINE_S3_PREFIX="data/AD/app_operativa_rf/data"
 
 # 8. S3 de la app: requerido solamente con APP_DATA_SOURCE=cloudera_s3.
 # Para consumir la salida anterior, repetir su conexion, bucket y prefijo.
 # APP_S3_CONNECTION="S3 Object Store"
 # APP_S3_BUCKET="<mismo_bucket_de_publicaciones>"
-# APP_S3_PREFIX="<mismo_prefijo_aislado_publicaciones>"
+# APP_S3_PREFIX="data/AD/app_operativa_rf/data"
 # Python ya instalado con cml.data_v1; se usa la conexion administrada de CML.
 # RETICULATE_PYTHON="<ruta_absoluta_python_CML_instalado>"
 # En Cloudera cambiar RF_ENVIRONMENT a cloudera y RF_OPEN_BROWSER a 0.

@@ -34,6 +34,11 @@ almacén configurado, verifica ambos SHA-256 y comprueba que las variables y la
 versión espacial del bundle coincidan con el descriptor. La caché es local y
 solo reutiliza archivos cuyo hash siga siendo válido.
 
+`R/operacion/estado_scoring_com.R` define un bootstrap explícito: exige día,
+cierre COM suficiente para D−2, versión de derivados y modelo activo. No
+inventa predicciones históricas. También valida el manifiesto inmutable de las
+tres tablas Parquet (`state`, `predictions`, `controls`) y su puntero actual.
+
 El recorrido R04 y la app R08 son verificaciones separadas en esta etapa:
 
 1. `preparar_datos_com.R` prepara fuentes crudas o reutiliza tablas históricas preparadas y construye asignaciones, base y features propias.

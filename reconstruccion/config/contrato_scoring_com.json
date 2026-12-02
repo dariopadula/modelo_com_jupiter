@@ -35,6 +35,12 @@
     "training_allowed": false,
     "publication_allowed": false
   },
+  "bootstrap": {
+    "explicit_day_required": true,
+    "minimum_com_closure": "bootstrap_day_minus_2",
+    "historical_predictions_inferred": false,
+    "initial_predictions": "empty"
+  },
   "immutable_outputs": {
     "version_prefix": "scoring/com/versions",
     "pointer": "scoring/com/current.json",
@@ -43,6 +49,7 @@
       "controls",
       "state"
     ],
+    "format": "parquet",
     "activation": "only_after_validation"
   },
   "pending_confirmations": [

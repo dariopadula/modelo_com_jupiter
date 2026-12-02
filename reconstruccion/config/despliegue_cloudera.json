@@ -13,6 +13,7 @@
     "app/interfaz.R",
     "app/servidor.R",
     "config/cloudera.dcf.example",
+    "config/contrato_scoring_com.json",
     "config/dependencias.csv",
     "scripts/activar_publicacion.R",
     "scripts/actualizar_datos_com.R",

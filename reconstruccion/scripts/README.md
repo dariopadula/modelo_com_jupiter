@@ -19,6 +19,12 @@ históricos conservados como referencia. El manifiesto
   el modelo activo y el estado previo. Ese ejecutor se incorporará antes de
   declarar completo el pipeline de Cloudera.
 
+El contrato previo a ese ejecutor está en
+`../config/contrato_scoring_com.json`. Fija los punteros versionados, el origen
+de las marcas, el bloqueo cuando COM no tiene cierre declarado y la escritura
+inmutable del resultado. No selecciona por sí solo un bundle ni inventa el
+estado inicial: esas dos decisiones requieren confirmación explícita.
+
 El recorrido R04 y la app R08 son verificaciones separadas en esta etapa:
 
 1. `preparar_datos_com.R` prepara fuentes crudas o reutiliza tablas históricas preparadas y construye asignaciones, base y features propias.

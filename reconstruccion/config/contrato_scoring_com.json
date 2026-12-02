@@ -1,0 +1,51 @@
+{
+  "contract_version": "scoring_com_operativo_v1",
+  "status": "contrato_definido_ejecutor_pendiente",
+  "storage_role": "archive",
+  "required_inputs": {
+    "processed_pointer": "derivados/current.json",
+    "active_model_pointer": "modelos/com/current.json",
+    "previous_scoring_pointer": "scoring/com/current.json",
+    "previous_scoring_optional_only_for_explicit_bootstrap": true
+  },
+  "source_marks": {
+    "levante_available_through": "entrega.levante.available_through_timestamp",
+    "com_complete_through": "entrega.com.complete_through",
+    "timezone": "America/Montevideo",
+    "cutoff_policy": "01:00_America/Montevideo_y_COM_D-2",
+    "missing_closure_action": "block_without_scoring"
+  },
+  "model_requirements": [
+    "model_id",
+    "version_modelo",
+    "version_cluster",
+    "bundle_key",
+    "bundle_sha256",
+    "status",
+    "activated_at"
+  ],
+  "model_required_status": "activo",
+  "execution_rules": {
+    "through_day_not_after_processed_through": true,
+    "preserve_existing_predictions_exactly": true,
+    "require_previous_state_or_explicit_bootstrap": true,
+    "bootstrap_must_not_be_inferred_implicitly": true,
+    "training_allowed": false,
+    "publication_allowed": false
+  },
+  "immutable_outputs": {
+    "version_prefix": "scoring/com/versions",
+    "pointer": "scoring/com/current.json",
+    "tables": [
+      "predictions",
+      "controls",
+      "state"
+    ],
+    "activation": "only_after_validation"
+  },
+  "pending_confirmations": [
+    "active_bundle_to_promote",
+    "first_bootstrap_day_and_prior_predictions",
+    "real_source_closures"
+  ]
+}

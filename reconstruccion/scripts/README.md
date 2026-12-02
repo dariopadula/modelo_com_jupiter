@@ -25,6 +25,11 @@ de las marcas, el bloqueo cuando COM no tiene cierre declarado y la escritura
 inmutable del resultado. No selecciona por sí solo un bundle ni inventa el
 estado inicial: esas dos decisiones requieren confirmación explícita.
 
+`R/registro/modelo_activo.R` valida los metadatos de
+`modelos/com/current.json`, el hash del descriptor y el hash/ruta del bundle
+antes de permitir su carga. El puntero no promueve candidatos: exige un
+descriptor R02 con estado `activo`, COM D−2 y corte de levantes 01:00.
+
 El recorrido R04 y la app R08 son verificaciones separadas en esta etapa:
 
 1. `preparar_datos_com.R` prepara fuentes crudas o reutiliza tablas históricas preparadas y construye asignaciones, base y features propias.

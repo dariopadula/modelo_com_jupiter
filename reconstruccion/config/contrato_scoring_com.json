@@ -16,9 +16,11 @@
     "missing_closure_action": "block_without_scoring"
   },
   "model_requirements": [
+    "contract_version",
     "model_id",
-    "version_modelo",
-    "version_cluster",
+    "model_version",
+    "cluster_version",
+    "adapter",
     "bundle_key",
     "bundle_sha256",
     "status",

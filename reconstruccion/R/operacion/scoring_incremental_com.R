@@ -10,8 +10,8 @@ rf_run_com_incremental <- function(features, model, state, predictions = NULL, m
   if (!identical(marks$timezone, "America/Montevideo")) {
     stop("Zona horaria de marcas incompatible")
   }
-  if (!identical(marks$cutoff_policy, "01:00_America/Montevideo_R04")) {
-    stop("La politica de corte no corresponde a R04; scoring detenido")
+  if (!identical(marks$cutoff_policy, "01:00_America/Montevideo_y_COM_D-2")) {
+    stop("La politica de corte no corresponde al contrato operativo; scoring detenido")
   }
   if (!inherits(marks$levante_available_through, "POSIXct") || length(marks$levante_available_through) != 1L ||
       is.na(marks$levante_available_through)) {

@@ -28,7 +28,7 @@ marks <- list(
   levante_available_through = as.POSIXct(paste(end_day, "02:00:00"), tz = "America/Montevideo"),
   com_complete_through = end_day,
   timezone = "America/Montevideo",
-  cutoff_policy = "01:00_America/Montevideo_R04"
+  cutoff_policy = "01:00_America/Montevideo_y_COM_D-2"
 )
 
 # El bloque de tres días debe coincidir con tres ejecuciones consecutivas.

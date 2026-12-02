@@ -30,6 +30,7 @@
     "scripts/publicar_productos.R",
     "scripts/reconciliar_crudos.R",
     "scripts/run_app.R",
+    "scripts/validar_scoring_com.R",
     "scripts/validar_entorno_cloudera.R"
   ],
   "not_deployed": [

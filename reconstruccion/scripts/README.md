@@ -42,6 +42,11 @@ La escritura usa objetos identificados por SHA-256, publica el manifiesto
 `ready` y reemplaza `scoring/com/current.json` únicamente al final. La lectura
 vuelve a verificar hashes y conteos antes de devolver el snapshot.
 
+`validar_scoring_com.R <almacen_local_o_cache> [bootstrap_day]` realiza el
+preflight sin puntuar ni escribir: conecta derivados, entrega archivada,
+modelo activo y estado previo. Devuelve un bloqueo explícito si falta cierre,
+modelo o día inicial; con S3 usa el mismo comando y la configuración Cloudera.
+
 El recorrido R04 y la app R08 son verificaciones separadas en esta etapa:
 
 1. `preparar_datos_com.R` prepara fuentes crudas o reutiliza tablas históricas preparadas y construye asignaciones, base y features propias.

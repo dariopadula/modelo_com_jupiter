@@ -29,6 +29,10 @@ estado inicial: esas dos decisiones requieren confirmación explícita.
 `modelos/com/current.json`, el hash del descriptor y el hash/ruta del bundle
 antes de permitir su carga. El puntero no promueve candidatos: exige un
 descriptor R02 con estado `activo`, COM D−2 y corte de levantes 01:00.
+El lector `rf_read_active_com_model()` descarga descriptor y bundle mediante el
+almacén configurado, verifica ambos SHA-256 y comprueba que las variables y la
+versión espacial del bundle coincidan con el descriptor. La caché es local y
+solo reutiliza archivos cuyo hash siga siendo válido.
 
 El recorrido R04 y la app R08 son verificaciones separadas en esta etapa:
 

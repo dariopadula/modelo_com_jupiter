@@ -21,6 +21,7 @@
     "scripts/construir_productos_app.R",
     "scripts/entrenar_agregado.R",
     "scripts/entrenar_modelo.R",
+    "scripts/ejecutar_scoring_com.R",
     "scripts/extraer_fuentes.R",
     "scripts/inicializar_scoring_com.R",
     "scripts/inicializar_derivados_versionados.R",

@@ -35,6 +35,7 @@ rf_com_scoring_preflight_plan <- function(processed, checkpoint, raw, archive,
     stop("Estado previo incompatible con modelo/derivados")
   }
   c(list(status = "listo", mode = "incremental",
+    scoring_version_id = manifest$version_id,
     state_day = as.Date(manifest$state_day), marks = marks$marks), base)
 }
 

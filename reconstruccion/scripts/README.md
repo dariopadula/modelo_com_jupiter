@@ -20,11 +20,13 @@ históricos conservados como referencia. El manifiesto
   solo las columnas de estado de las particiones de features necesarias y
   activa un snapshot sin predicciones históricas. No reemplaza un estado ya
   existente ni ejecuta el scoring incremental.
-- Falta el punto de entrada incremental que continúe desde el estado activo.
-  Ese ejecutor se incorporará antes de declarar completo el pipeline de
-  Cloudera.
+- `ejecutar_scoring_com.R` continúa desde el snapshot activo hasta un día
+  explícito. Lee únicamente particiones de `features` hasta ese día y, dentro
+  de ellas, las columnas exigidas por el motor y el bundle activo. Conserva
+  predicciones anteriores, reemplaza controles de días reintentados y activa
+  el nuevo snapshot solo después de validarlo.
 
-El contrato previo a ese ejecutor está en
+El contrato operativo de ambos entrypoints está en
 `../config/contrato_scoring_com.json`. Fija los punteros versionados, el origen
 de las marcas, el bloqueo cuando COM no tiene cierre declarado y la escritura
 inmutable del resultado. No selecciona por sí solo un bundle ni inventa el
@@ -56,6 +58,11 @@ modelo o día inicial; con S3 usa el mismo comando y la configuración Cloudera.
 bootstrap confirmado por ese día y publica el primer snapshot inmutable. Debe
 usarse una sola vez, después de revisar el preflight; no entrena, no puntúa y
 no infiere predicciones históricas.
+
+`ejecutar_scoring_com.R <almacen_local_o_cache> <through_day>` continúa el
+scoring ya inicializado. El día no puede ser anterior al estado ni posterior a
+los derivados activos. Una repetición sin cambios no crea otra versión. El
+comando no entrena ni publica productos para la app.
 
 El recorrido R04 y la app R08 son verificaciones separadas en esta etapa:
 

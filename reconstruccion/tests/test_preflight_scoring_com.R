@@ -35,12 +35,13 @@ ready <- rf_com_scoring_preflight_plan(processed, checkpoint, raw, archive,
 stopifnot(identical(ready$status, "listo"),
   identical(ready$mode, "bootstrap"), ready$bootstrap_day == as.Date("2026-01-10"))
 
-scoring <- list(manifest = list(model_version = "com_v1",
+scoring <- list(manifest = list(version_id = "scoring_v1", model_version = "com_v1",
   cluster_version = "v1", state_day = "2026-01-09"))
 incremental <- rf_com_scoring_preflight_plan(processed, checkpoint, raw,
   archive, active, scoring)
 stopifnot(identical(incremental$status, "listo"),
-  identical(incremental$mode, "incremental"))
+  identical(incremental$mode, "incremental"),
+  identical(incremental$scoring_version_id, "scoring_v1"))
 
 open_archive <- archive
 open_archive$coverage[[1L]]$complete_through <- NULL

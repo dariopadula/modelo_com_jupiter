@@ -176,7 +176,8 @@ rf_run_com_incremental <- function(features, model, state, predictions = NULL, m
     }
   }
 
-  state_closed_through <- min(safe_through, data.table::as.IDate(marks$com_complete_through)) - 2L
+  state_closed_through <- min(safe_through - 2L,
+    data.table::as.IDate(marks$com_complete_through))
   if (state_closed_through < min(daily$dia)) {
     state_closed_through <- min(daily$dia)
   }

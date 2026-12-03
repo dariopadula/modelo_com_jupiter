@@ -25,8 +25,13 @@ rf_score_com <- function(history, model, day, universe_n) {
   x <- cbind(intercept = 1, mat)
   if (ncol(x) != length(model$coeficientes_prediccion))
     stop("Matriz incompatible")
+  model_version <- if (!is.null(model$model_version)) {
+    model$model_version
+  } else {
+    "logistico_reducido_d2"
+  }
   pred <- data.frame(cluster_id = scored$cluster_id, dia_objetivo = as.Date(scored$dia),
-    modelo_id = "com_reclamo", version_modelo = "logistico_reducido_d2", version_cluster = model$version_cluster,
+    modelo_id = "com_reclamo", version_modelo = model_version, version_cluster = model$version_cluster,
     pred_prob = as.numeric(stats::plogis(x %*% model$coeficientes_prediccion)), target_app = "reclamo_com",
     n_contenedores_activos = scored$n_contenedores_activos)
   pred <- pred[order(-pred$pred_prob, pred$cluster_id), ]

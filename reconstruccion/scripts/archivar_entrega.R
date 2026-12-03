@@ -9,8 +9,15 @@ source(file.path(root, "R/acceso/cargar_acceso.R"))
 rf_load_access(root)
 
 args <- commandArgs(trailingOnly = TRUE)
-if (length(args) != 3L) {
-  stop("Uso: archivar_entrega.R <manifest_key> <raiz_local_entrega> <raiz_local_almacen>")
+if (!length(args) %in% 3:4) {
+  stop(paste(
+    "Uso: archivar_entrega.R <manifest_key> <raiz_local_entrega>",
+    "<raiz_local_almacen> [context_days]"
+  ))
+}
+context_days <- if (length(args) == 4L) as.integer(args[[4L]]) else 90L
+if (length(context_days) != 1L || is.na(context_days) || context_days < 0L) {
+  stop("context_days debe ser un entero no negativo")
 }
 
 config <- rf_config(root)
@@ -22,8 +29,10 @@ if (input_store$backend == "cloudera_s3") {
     nchar(input_store$prefix) + 2L)
 }
 cache <- file.path(config$values[["RF_RUNTIME_PATH"]], "cache_archivo_crudos")
-delivery <- rf_materialize_delivery(input_store, manifest_key, file.path(cache, "entregas"))
-result <- rf_archive_delivery(delivery, archive_store, file.path(cache, "verificacion"))
+delivery <- rf_materialize_delivery(input_store, manifest_key,
+  file.path(cache, "entregas"), context_days = context_days)
+result <- rf_archive_delivery(delivery, archive_store,
+  file.path(cache, "verificacion"), context_days = context_days)
 
 cat("T2_ARCHIVO_CRUDOS_OK: delivery=", result$delivery_id, " status=", result$status,
   " manifest=", result$manifest_key, "\n", sep = "")

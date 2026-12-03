@@ -3,6 +3,7 @@
 arguments <- commandArgs(trailingOnly = FALSE)
 script <- sub("^--file=", "", grep("^--file=", arguments, value = TRUE)[[1L]])
 root <- normalizePath(file.path(dirname(script), ".."), winslash = "/", mustWork = TRUE)
+invisible(parse(file = file.path(root, "scripts/archivar_entrega.R")))
 source(file.path(root, "R/configuracion/runtime_r07.R")); rf_init_r07()
 source(file.path(root, "R/acceso/cargar_acceso.R")); rf_load_access(root)
 
@@ -150,7 +151,8 @@ run_tests <- function() {
       stopifnot(file.copy(file.path(remote_root, key), destination, overwrite = TRUE))
     })
   remote_env <- c(PIPELINE_STORAGE_BACKEND = "cloudera_s3",
-    PIPELINE_S3_BUCKET = "fixture-bucket", PIPELINE_PROCESADO_S3_PREFIX = "almacen")
+    PIPELINE_S3_BUCKET = "fixture-bucket", PIPELINE_PROCESADO_S3_PREFIX = "almacen",
+    PIPELINE_S3_PREFIX = "pipeline")
   remote_config <- rf_config(root, env = remote_env)
   remote_store <- rf_store(remote_config, "archive", "", ops)
   source_remote <- file.path(temporary, "source_remote")

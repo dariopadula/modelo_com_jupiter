@@ -113,7 +113,9 @@ manifiesto al final. Una repeticion identica devuelve `sin_cambios`; el mismo
 ID con contenido distinto se rechaza. No reconcilia `crudos/` ni calcula
 derivados. El comparador puntual de la tarea 1 vive en
 `herramientas_migracion/cotejar_derivados_com.R`, fuera de los ejecutables
-operativos.
+operativos. Para una carga inicial sin historia anterior puede recibir
+`context_days=0` como cuarto argumento; las entregas incrementales conservan el
+valor predeterminado de 90 dias.
 
 La tarea 2B agrega `reconciliar_crudos.R <delivery_id> <raiz_local_almacen>`.
 Consume una entrega ya archivada, valida y prepara las particiones en staging,

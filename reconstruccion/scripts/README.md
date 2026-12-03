@@ -41,6 +41,12 @@ almacén configurado, verifica ambos SHA-256 y comprueba que las variables y la
 versión espacial del bundle coincidan con el descriptor. La caché es local y
 solo reutiliza archivos cuyo hash siga siendo válido.
 
+`registrar_modelo_com_inicial.R <bundle.rds> <almacen_local> <model_version>
+<training_reference>` cubre exclusivamente el primer registro. Valida el
+bundle COM D−2, publica bundle y descriptor inmutables y activa el puntero al
+final. Rechaza cualquier ejecución si ya existe un modelo COM activo; no sirve
+para promover o reemplazar modelos posteriores.
+
 `R/operacion/estado_scoring_com.R` define un bootstrap explícito: exige día,
 cierre COM suficiente para D−2, versión de derivados y modelo activo. No
 inventa predicciones históricas. También valida el manifiesto inmutable de las

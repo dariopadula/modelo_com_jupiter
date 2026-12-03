@@ -31,6 +31,7 @@
     "scripts/publicar_entrega.R",
     "scripts/publicar_productos.R",
     "scripts/reconciliar_crudos.R",
+    "scripts/registrar_modelo_com_inicial.R",
     "scripts/run_app.R",
     "scripts/validar_scoring_com.R",
     "scripts/validar_entorno_cloudera.R"

@@ -13,6 +13,7 @@ Esta carpeta orienta el sistema nuevo; no reemplaza las fuentes originales ni co
 - [Agregado A0/P3 R07: implementacion y corrida completa validadas](agregado_r07.md)
 - [Productos e interfaz R08: historico completo y revision aprobados](productos_app_r08.md)
 - [Acceso y publicacion R09: implementacion local y validacion remota pendiente](acceso_publicacion_r09.md)
+- [Preparacion del scoring COM: auditoria y secuencia controlada](preparacion_scoring_com.md)
 - [Reglas y política de ejecución](reglas_trabajo.md)
 - [Organización de carpetas y estilo del código](convenciones_codigo.md)
 - [Decisiones y asuntos abiertos](decisiones.md)

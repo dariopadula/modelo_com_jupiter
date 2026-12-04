@@ -68,6 +68,11 @@ activa `modelos/zona_limpia/current.json` al final. Rechaza reemplazar un modelo
 activo. La prueba sintetica y el contrato del bundle real pasaron. La activacion
 en el almacen real queda a cargo del usuario.
 
+El scoring ZL requiere ademas el segmento censal por cluster y el calendario de
+feriados. Se agrego su registro versionado con objetos inmutables y puntero
+`referencias/zona_limpia/current.json`; la prueba sintetica debe pasar antes de
+activar las referencias reales.
+
 ### Avance local 2026-11-25 - Carga inicial y rendimiento
 
 La carga inicial y el incremento son dos entradas que deben compartir las

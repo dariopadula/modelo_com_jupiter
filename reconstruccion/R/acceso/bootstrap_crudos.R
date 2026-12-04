@@ -115,6 +115,108 @@ rf_bootstrap_write_delivery <- function(manifest, com, levante, root) {
   invisible(destination)
 }
 
+# Copia a una entrega incremental solo las particiones necesarias del snapshot.
+rf_snapshot_write_source <- function(path, family, months, destination) {
+  path <- normalizePath(path, winslash = "/", mustWork = TRUE)
+  months <- rf_months(months)
+  dataset <- arrow::open_dataset(path, partitioning = NULL)
+  missing <- setdiff(rf_raw_columns(family), names(dataset))
+  if (length(missing)) stop("Esquema crudo incompleto en ", family)
+
+  selected <- dplyr::filter(dataset, .data$anio_mes %in% !!as.integer(months))
+  data <- dplyr::collect(selected)
+  if (!nrow(data) || any(!as.character(data$anio_mes) %in% months)) {
+    stop("El snapshot no contiene las particiones solicitadas en ", family)
+  }
+  dir.create(dirname(destination), recursive = TRUE, showWarnings = FALSE)
+  arrow::write_parquet(data, destination)
+  rf_bootstrap_source(destination, family)
+}
+
+# Declara las particiones objetivo; el objeto puede incluir contexto adicional.
+rf_snapshot_family_manifest <- function(source, target_months, complete_through,
+  object_key, object_months = source$months) {
+  target_months <- rf_months(target_months)
+  complete_through <- as.Date(complete_through)
+  if (is.na(complete_through)) stop("Cierre completo invalido")
+
+  observed <- source$counts
+  counts <- stats::setNames(rep(0, length(target_months)), target_months)
+  common <- intersect(names(observed), target_months)
+  counts[common] <- observed[common]
+  scopes <- vapply(target_months, function(month) {
+    start <- as.Date(paste0(month, "01"), "%Y%m%d")
+    month_end <- seq(start, by = "month", length.out = 2L)[[2L]] - 1L
+    if (month_end <= complete_through) "complete" else "month_to_date"
+  }, character(1))
+  if (sum(scopes == "month_to_date") > 1L) {
+    stop("La entrega dejaria mas de un mes abierto")
+  }
+
+  list(complete_through = as.character(complete_through),
+    available_through_timestamp = rf_archive_time(source$max_time),
+    min_event_timestamp = rf_archive_time(source$min_time),
+    max_event_timestamp = rf_archive_time(source$max_time),
+    partitions_replaced = target_months,
+    row_count_by_partition = as.list(counts),
+    replacement_scope_by_partition = as.list(scopes),
+    objects = list(list(key = object_key, partitions = rf_months(object_months),
+      row_count = source$row_count, md5 = source$md5)))
+}
+
+# Prepara una entrega fuentes_v2 desde snapshots completos sin reconstruir derivados.
+rf_prepare_snapshot_delivery <- function(com_path, levante_path, output_root,
+  delivery_id, first_month, complete_through, context_days = 90L) {
+  rf_version_id(delivery_id)
+  first_month <- rf_months(first_month)
+  if (length(first_month) != 1L) stop("Se requiere un unico primer mes")
+  if (dir.exists(output_root) || file.exists(output_root)) {
+    stop("La salida debe ser nueva: ", output_root)
+  }
+
+  com_all <- rf_bootstrap_source(com_path, "com")
+  levante_all <- rf_bootstrap_source(levante_path, "levante")
+  shared_months <- intersect(com_all$months, levante_all$months)
+  if (!length(shared_months)) stop("Los snapshots no comparten ningun mes")
+  last_month <- max(shared_months)
+  first_date <- as.Date(paste0(first_month, "01"), "%Y%m%d")
+  last_date <- as.Date(paste0(last_month, "01"), "%Y%m%d")
+  if (is.na(first_date) || first_date > last_date) stop("Rango incremental invalido")
+  target_months <- format(seq(first_date, last_date, by = "month"), "%Y%m")
+  # anio_mes describe la particion de extraccion y no garantiza que levante_fact
+  # caiga dentro del mismo mes. Se conserva la historia disponible de levantes
+  # hasta el corte para acreditar el contexto por la fecha efectiva.
+  context_months <- levante_all$months[levante_all$months <= last_month]
+
+  dir.create(output_root, recursive = TRUE, showWarnings = FALSE)
+  completed <- FALSE
+  on.exit(if (!completed) unlink(output_root, recursive = TRUE), add = TRUE)
+  com_key <- "com/datos_com.parquet"
+  levante_key <- "levante/datos_levante.parquet"
+  com <- rf_snapshot_write_source(com_path, "com", target_months,
+    file.path(output_root, com_key))
+  levante <- rf_snapshot_write_source(levante_path, "levante", context_months,
+    file.path(output_root, levante_key))
+
+  extract_time <- as.POSIXct(max(c(file.info(com_path)$mtime,
+    file.info(levante_path)$mtime, com$max_time + 1, levante$max_time + 1)),
+    origin = "1970-01-01", tz = "America/Montevideo")
+  manifest <- list(contract_version = "fuentes_v2", status = "lista",
+    delivery_id = delivery_id, schema_version = "snapshot_incremental_v1",
+    timezone = "America/Montevideo", extract_timestamp = rf_archive_time(extract_time),
+    com = rf_snapshot_family_manifest(com, target_months, complete_through, com_key,
+      target_months),
+    levante = rf_snapshot_family_manifest(levante, target_months, complete_through,
+      levante_key, context_months))
+  rf_validate_delivery(manifest, context_days = context_days)
+  rf_write_json(manifest, file.path(output_root, "manifest.json"))
+  completed <- TRUE
+
+  invisible(list(delivery_id = delivery_id, output_root = output_root,
+    target_months = target_months, context_months = context_months,
+    rows = c(com = com$row_count, levante = levante$row_count)))
+}
+
 # Ordena una particion para comparar contenido sin imponer orden fisico al Parquet.
 rf_bootstrap_sorted_hash <- function(data) {
   data <- data.table::as.data.table(data)

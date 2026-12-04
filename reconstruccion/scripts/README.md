@@ -123,6 +123,18 @@ escribe objetos inmutables y un inventario versionado, y activa al final
 `crudos/current.json`. Una cobertura parcial reemplaza solo su intervalo. El
 comando no construye checkpoint, features, scores ni publicaciones.
 
+`preparar_entrega_snapshot.R` convierte dos snapshots Parquet completos en una
+entrega incremental `fuentes_v2`: conserva solo los meses objetivo de COM y la
+historia disponible de levantes hasta el corte. La salida debe ser nueva; si la
+validacion falla, se elimina esa salida parcial. No archiva, reconcilia ni
+recalcula derivados por si sola. Puede recibir `context_days=0` cuando el
+snapshot no acredita los 90 dias pero el contexto anterior ya esta confirmado
+en el almacen canonico; el archivado posterior debe usar el mismo valor.
+
+`validar_estado_pipeline.R <almacen>` revisa solamente punteros y manifiestos de
+crudos, derivados, modelo COM y scoring. Comprueba identidades, hashes, fechas,
+cierre D-2 y disponibilidad de levantes sin leer Parquet ni bundles RDS.
+
 La tarea 2C agrega `inicializar_pipeline_local.R`. Inicializa una raiz nueva
 desde los dos Parquet originales, llama a 2A/2B y coteja las particiones
 canonicas contra una referencia. No modifica `data/crudos` ni usa S3.

@@ -30,6 +30,13 @@ rf_raw_logical_hash <- function(data) {
   digest::digest(signature, algo = "sha256", serialize = TRUE)
 }
 
+# Compara contenido de particiones sin depender del orden fisico del Parquet.
+rf_raw_partition_content_hash <- function(data) {
+  data <- data.table::as.data.table(data.table::copy(data))
+  data.table::setorderv(data, names(data), na.last = TRUE)
+  rf_raw_logical_hash(data)
+}
+
 rf_raw_schema_signature <- function(data) {
   paste(vapply(names(data), function(column) {
     paste(column, paste(class(data[[column]]), collapse = "/"), sep = ":")
@@ -120,6 +127,14 @@ rf_raw_merge_partition <- function(source, existing, coverage, family) {
   }
   if (nrow(source) && any(as.character(source$anio_mes) != coverage$anio_mes)) {
     stop("Fuente contiene filas fuera de su particion declarada")
+  }
+  # Una entrega puede actualizar solo las marcas de cierre conservando los
+  # mismos datos. Esto tambien evita interpretar levante_fact como clave de
+  # particion cuando hay registros tardios en anio_mes.
+  if (!is.null(existing) && nrow(source) == nrow(existing) &&
+      identical(rf_raw_partition_content_hash(source),
+        rf_raw_partition_content_hash(existing))) {
+    return(source)
   }
   if (coverage$replacement_scope == "complete") return(source)
   if (coverage$replacement_scope != "month_to_date") stop("Cobertura no soportada")

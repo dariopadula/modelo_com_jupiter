@@ -16,9 +16,11 @@ Estados permitidos: pendiente, en proceso, bloqueada, finalizada, descartada. La
 | [R07 - Agregado A0 y P3 con entrenamiento](R07_agregado_compuesto.md) | finalizada | alta | R06 |
 | [R08 - Productos e interfaz completos](R08_productos_app_completa.md) | finalizada | alta | R07 |
 | [R09 - Acceso dual, extraccion y publicacion](R09_acceso_publicacion.md) | en proceso | alta | R08 |
-| [R10 - Autonomia y aceptacion](R10_autonomia_aceptacion.md) | pendiente | alta | R09 |
+| [R10 - Autonomia y aceptacion](R10_autonomia_aceptacion.md) | en proceso | alta | R09 |
 
-R00-R08 finalizadas en sus alcances documentados. R09 autorizado: acceso y publicacion implementados y validados localmente/S3 simulado. Pendientes comprobaciones reales Impala/S3 cuando haya ubicaciones confirmadas. R10 pendiente; no iniciar automaticamente.
+R00-R08 finalizadas en sus alcances documentados. R09 conserva pendientes las
+comprobaciones reales Impala/S3. R10 fue autorizado para cerrar inventario,
+modelos operativos, productos y aceptacion integral sin promover candidatos.
 
 [Reglas](../cerebro_rf/reglas_trabajo.md) | [Estado sintetico](../cerebro_rf/estado_actual.md)
 

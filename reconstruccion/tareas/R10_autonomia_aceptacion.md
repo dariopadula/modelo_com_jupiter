@@ -1,6 +1,6 @@
 # R10 - Autonomia y aceptacion
 
-- Estado: pendiente
+- Estado: en proceso
 - Prioridad: alta
 - Dependencias: R09
 
@@ -44,6 +44,20 @@ pendientes, con bloqueo por frescura insuficiente y sin duplicados al repetir.
 Autonomia, paridad, ausencia de escrituras originales y pruebas en ambos entornos. La corrida operativa debe coordinar actualizacion, features, scoring de familias incluidas, productos, validacion y publicacion sin ejecutar entrenamiento. El flujo de reentrenamiento debe evaluar degradacion con etiquetas nuevas, comparar candidato/modelo activo, conservar manifiestos/versiones, permitir regenerar productos tras promocion y demostrar rollback. Corridas largas por usuario.
 
 Estado de validacion: no ejecutada; tarea pendiente.
+
+### Avance 2026-12-04 - Inventario y decisiones
+
+Se fijo como regla de transicion reproducir exactamente los modelos consumidos
+por `app_operativa_v2`, sin elegir candidatos nuevos: COM logistico reducido
+D-2, ZL `operativo_segmento/random_dia_estratificado_mes` y agregado A0 +
+`P3_compacto`, con referencia territorial `v2026_05_25`.
+
+COM ya esta registrado y activo. ZL y agregado tienen implementacion, bundles y
+evidencia de equivalencia, pero todavia deben incorporarse al registro y al
+scoring versionado. El entrenamiento seguira como recorrido separado; promover
+un candidato exigira aprobacion explicita y cambio recuperable del puntero.
+
+Fuente: [inventario de modelos de la app](../cerebro_rf/modelos_app_r10.md).
 
 ### Avance local 2026-11-25 - Carga inicial y rendimiento
 

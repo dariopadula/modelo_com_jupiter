@@ -2,6 +2,13 @@
 
 ## Acordado
 
+- 04/12/2026, R10: la transición usa exactamente los modelos consumidos por
+  `app_operativa_v2`: COM logístico reducido D-2, ZL `operativo_segmento` con
+  `random_dia_estratificado_mes` y agregado A0 + `P3_compacto`, todos sobre
+  `v2026_05_25`. El reentrenamiento queda separado; un candidato no cambia la
+  operación sin validación, aprobación y activación explícita de un puntero
+  versionado con rollback. Ver [inventario de modelos](modelos_app_r10.md).
+
 - 22/10/2026, R06: aceptar la migración mediante comparación del código original y reconstruido con el mismo modelo e insumos actuales. Acotar la investigación de los tres scores ZL distintos respecto de la publicación histórica; conservarlos como pendiente de procedencia para revisar antes de sustituir el sistema vigente. No atribuirlos sin evidencia al corte horario, a nuevos datos o a reentrenamiento. Los entrenamientos obligatorios siguen requiriendo validación; este acuerdo no cierra R06 ni autoriza R07.
 
 - R04: el usuario aprobó corregir el corte de nuevos levantes a las 01:00 de Montevideo. El legado usa 01:00 UTC (22:00 del día anterior local). No aplicar backfill ni reentrenar automáticamente. La compatibilidad del snapshot histórico y el corte corregido son políticas distintas. Ver [evidencia R04](datos_com_r04.md).

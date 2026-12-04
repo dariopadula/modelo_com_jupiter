@@ -55,7 +55,11 @@ rf_active_com_model <- function(pointer, descriptor, descriptor_sha256) {
 
 rf_model_file_sha256 <- function(path) {
   if (!file.exists(path) || dir.exists(path)) stop("Artefacto de modelo ausente")
-  unname(digest::digest(file = path, algo = "sha256", serialize = FALSE))
+  size <- file.info(path)$size
+  connection <- file(path, open = "rb")
+  on.exit(close(connection), add = TRUE)
+  bytes <- readBin(connection, what = "raw", n = size)
+  unname(digest::digest(bytes, algo = "sha256", serialize = FALSE))
 }
 
 rf_download_model_artifact <- function(store, key, expected_sha256, cache,
@@ -70,6 +74,7 @@ rf_download_model_artifact <- function(store, key, expected_sha256, cache,
   temporary <- tempfile("modelo_", tmpdir = cache, fileext = extension)
   on.exit(unlink(temporary), add = TRUE)
   rf_store_get(store, key, temporary)
+  temporary <- normalizePath(temporary, winslash = "/", mustWork = TRUE)
   if (!identical(rf_model_file_sha256(temporary), expected_sha256)) {
     stop("Checksum de artefacto de modelo incorrecto: ", key)
   }

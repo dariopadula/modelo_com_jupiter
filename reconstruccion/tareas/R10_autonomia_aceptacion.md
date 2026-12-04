@@ -395,6 +395,15 @@ nuevo dia de enero; los objetos de diciembre quedaron identicos y solo enero
 cambio. Tambien paso `DERIVADOS_PARQUET_OK`. No se importo todavia la salida
 real `parquet_octubre_20261130_174221` ni se escribio en S3.
 
+### Scoring diario ZL versionado - 2026-12-04
+
+Se agregaron el preflight y el ejecutor diario de Zona Limpia. El recorrido usa
+el modelo, las referencias y los derivados activos, lee solo la particion
+mensual necesaria y activa `scoring/zona_limpia/current.json` al final. La
+prueba sintetica dio `SCORING_ZL_VERSIONADO_OK` y el preflight real para
+2026-10-08 dio `SCORING_ZL_PREFLIGHT_READY`. La corrida real queda a cargo del
+usuario; no se entreno ni se publico scoring en esta sesion.
+
 ## Criterio de finalizacion
 
 ### Estructura local y S3

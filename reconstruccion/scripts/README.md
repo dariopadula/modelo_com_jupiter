@@ -144,6 +144,10 @@ entrena ni puntua y rechaza reemplazar un modelo ya activo.
 calendario de feriados requeridos por ZL. Activa un puntero solo despues de
 validar columnas, claves, hashes y compatibilidad espacial.
 
+`validar_scoring_zl.R` comprueba modelo, referencias, derivados y fecha sin
+puntuar. `ejecutar_scoring_zl.R` lee solo el mes necesario, puntua un dia y
+activa `scoring/zona_limpia/current.json` al final.
+
 La tarea 2C agrega `inicializar_pipeline_local.R`. Inicializa una raiz nueva
 desde los dos Parquet originales, llama a 2A/2B y coteja las particiones
 canonicas contra una referencia. No modifica `data/crudos` ni usa S3.

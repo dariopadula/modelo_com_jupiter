@@ -404,6 +404,14 @@ prueba sintetica dio `SCORING_ZL_VERSIONADO_OK` y el preflight real para
 2026-10-08 dio `SCORING_ZL_PREFLIGHT_READY`. La corrida real queda a cargo del
 usuario; no se entreno ni se publico scoring en esta sesion.
 
+### Registro inicial A0/P3 - 2026-12-04
+
+Se agrego el registro versionado del bundle agregado `A0/P3_compacto`, con
+lector del puntero activo y rechazo de reemplazo implicito. El fixture dio
+`REGISTRO_MODELO_AGREGADO_OK` y el bundle real coincidio con el SHA-256 fijado
+en el inventario. La activacion real queda a cargo del usuario; el scoring
+agregado diario sigue pendiente.
+
 ## Criterio de finalizacion
 
 ### Estructura local y S3

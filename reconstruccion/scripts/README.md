@@ -148,6 +148,9 @@ validar columnas, claves, hashes y compatibilidad espacial.
 puntuar. `ejecutar_scoring_zl.R` lee solo el mes necesario, puntua un dia y
 activa `scoring/zona_limpia/current.json` al final.
 
+`registrar_modelo_agregado_inicial.R` registra el bundle fijo A0/P3_compacto
+como modelo activo versionado. No entrena ni calcula pronosticos.
+
 La tarea 2C agrega `inicializar_pipeline_local.R`. Inicializa una raiz nueva
 desde los dos Parquet originales, llama a 2A/2B y coteja las particiones
 canonicas contra una referencia. No modifica `data/crudos` ni usa S3.

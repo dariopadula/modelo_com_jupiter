@@ -164,3 +164,35 @@ rf_read_active_zl_model <- function(store, cache) {
   list(pointer = pointer, descriptor = descriptor, bundle = bundle,
     bundle_path = bundle_path)
 }
+
+# Lee y valida el compuesto A0/P3 activo.
+rf_read_active_aggregate_model <- function(store, cache) {
+  pointer <- rf_store_json(store, "modelos/agregado/current.json")
+  rf_fields(pointer,
+    c("contract_version", "model_id", "descriptor_key", "descriptor_sha256"),
+    "Puntero de modelo agregado")
+  if (!identical(pointer$contract_version, "rf_active_model_pointer_v1") ||
+      !identical(pointer$model_id, "com_agregado")) {
+    stop("Puntero de modelo agregado invalido")
+  }
+  descriptor_path <- rf_download_model_artifact(store,
+    pointer$descriptor_key, pointer$descriptor_sha256, cache, ".json")
+  descriptor <- jsonlite::read_json(descriptor_path, simplifyVector = TRUE)
+  rf_model_contract(descriptor)
+  if (!identical(descriptor$model_id, "com_agregado") ||
+      !identical(descriptor$adapter, "agregado_a0_p3") ||
+      !identical(descriptor$target, "reclamos_com_total") ||
+      !identical(descriptor$preprocessing_id, "P3_compacto") ||
+      !identical(descriptor$status, "activo")) {
+    stop("Descriptor no corresponde al modelo agregado activo")
+  }
+  bundle_path <- rf_download_model_artifact(store, descriptor$bundle_key,
+    descriptor$bundle_sha256, cache, ".rds")
+  bundle <- readRDS(bundle_path)
+  rf_initial_aggregate_bundle_contract(bundle)
+  if (!identical(bundle$version_cluster, descriptor$cluster_version)) {
+    stop("Bundle agregado incompatible con su descriptor activo")
+  }
+  list(pointer = pointer, descriptor = descriptor, bundle = bundle,
+    bundle_path = bundle_path)
+}

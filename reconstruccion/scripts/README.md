@@ -135,6 +135,11 @@ en el almacen canonico; el archivado posterior debe usar el mismo valor.
 crudos, derivados, modelo COM y scoring. Comprueba identidades, hashes, fechas,
 cierre D-2 y disponibilidad de levantes sin leer Parquet ni bundles RDS.
 
+`registrar_modelo_zl_inicial.R` registra el bundle
+`operativo_segmento/random_dia_estratificado_mes` usado por la app, verifica su
+receta e identidad y activa `modelos/zona_limpia/current.json` al final. No
+entrena ni puntua y rechaza reemplazar un modelo ya activo.
+
 La tarea 2C agrega `inicializar_pipeline_local.R`. Inicializa una raiz nueva
 desde los dos Parquet originales, llama a 2A/2B y coteja las particiones
 canonicas contra una referencia. No modifica `data/crudos` ni usa S3.

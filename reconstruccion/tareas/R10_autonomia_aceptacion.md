@@ -59,6 +59,15 @@ un candidato exigira aprobacion explicita y cambio recuperable del puntero.
 
 Fuente: [inventario de modelos de la app](../cerebro_rf/modelos_app_r10.md).
 
+### Avance 2026-12-04 - Registro ZL preparado
+
+Se implemento el registro inicial versionado del bundle ZL efectivo. Valida
+`operativo_segmento`, el escenario `random_dia_estratificado_mes`, las 36
+features y la version territorial; escribe bundle y descriptor inmutables y
+activa `modelos/zona_limpia/current.json` al final. Rechaza reemplazar un modelo
+activo. La prueba sintetica y el contrato del bundle real pasaron. La activacion
+en el almacen real queda a cargo del usuario.
+
 ### Avance local 2026-11-25 - Carga inicial y rendimiento
 
 La carga inicial y el incremento son dos entradas que deben compartir las

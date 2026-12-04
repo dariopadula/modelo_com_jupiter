@@ -109,3 +109,53 @@ rf_read_active_com_model <- function(store, cache) {
   list(pointer = pointer, descriptor = descriptor, bundle = bundle,
     bundle_path = bundle_path)
 }
+
+# Valida el puntero y descriptor del modelo Zona Limpia activo.
+rf_active_zl_model <- function(pointer, descriptor, descriptor_sha256) {
+  rf_fields(pointer,
+    c("contract_version", "model_id", "descriptor_key", "descriptor_sha256"),
+    "Puntero de modelo ZL")
+  if (!identical(pointer$contract_version, "rf_active_model_pointer_v1") ||
+      !identical(pointer$model_id, "zl_problema")) {
+    stop("Puntero de modelo ZL invalido")
+  }
+  rf_model_object_key(pointer$descriptor_key, "descriptor_key ZL")
+  rf_sha256_text(pointer$descriptor_sha256, "descriptor_sha256 ZL")
+  if (!identical(pointer$descriptor_sha256, descriptor_sha256)) {
+    stop("Descriptor ZL no coincide con el puntero")
+  }
+  rf_model_contract(descriptor)
+  rf_fields(descriptor, c("bundle_key", "bundle_sha256", "status",
+    "activated_at"), "Modelo ZL activo")
+  if (!identical(descriptor$model_id, "zl_problema") ||
+      !identical(descriptor$adapter, "zl_xgboost") ||
+      !identical(descriptor$target, "problema_zl") ||
+      !identical(descriptor$unit, "cluster_dia") ||
+      !identical(descriptor$preprocessing_id, "operativo_segmento") ||
+      !identical(descriptor$status, "activo")) {
+    stop("Descriptor no corresponde al modelo ZL activo")
+  }
+  rf_model_object_key(descriptor$bundle_key, "bundle_key ZL")
+  rf_sha256_text(descriptor$bundle_sha256, "bundle_sha256 ZL")
+  invisible(descriptor)
+}
+
+# Lee el bundle ZL activo y comprueba su identidad sin puntuar datos.
+rf_read_active_zl_model <- function(store, cache) {
+  pointer <- rf_store_json(store, "modelos/zona_limpia/current.json")
+  descriptor_path <- rf_download_model_artifact(store, pointer$descriptor_key,
+    pointer$descriptor_sha256, cache, ".json")
+  descriptor_sha256 <- rf_model_file_sha256(descriptor_path)
+  descriptor <- jsonlite::read_json(descriptor_path, simplifyVector = TRUE)
+  rf_active_zl_model(pointer, descriptor, descriptor_sha256)
+
+  bundle_path <- rf_download_model_artifact(store, descriptor$bundle_key,
+    descriptor$bundle_sha256, cache, ".rds")
+  bundle <- readRDS(bundle_path)
+  rf_initial_zl_bundle_contract(bundle)
+  if (!identical(bundle$version_cluster, descriptor$cluster_version)) {
+    stop("Bundle ZL incompatible con su descriptor activo")
+  }
+  list(pointer = pointer, descriptor = descriptor, bundle = bundle,
+    bundle_path = bundle_path)
+}

@@ -20,6 +20,12 @@ puntero versionado. La versión anterior debe quedar disponible para rollback.
 | Zona Limpia | `zl_problema`; `operativo_segmento`; escenario `random_dia_estratificado_mes`; versión `xgboost_operativo_segmento_random_dia_estratificado_mes` | Fuente SHA-256 `09af41e1936795c90e581a0c12888d1d6894f6334d16f97bcd3bd1e86d315656`; bundle R06 SHA-256 `98178893e407c89556ff10a4faad5209266185adc08afb2fae4151c81a5228fd` | Implementación y equivalencia disponibles; falta registro activo y scoring versionado |
 | Pronóstico agregado COM | A0 + corrector `P3_compacto` | A0 SHA-256 `01caa8cf931e21d96aaf06b3c68e7f6a586c8685d0b25057269f0127fce2dd78`; P3 SHA-256 `2e2b2c7bb28b68b39353b1c1018786030c52896ab68512dfd263235262230c1b`; bundle R07 SHA-256 `a84de59145ddd1c4d6ca4eb0be7d6bc99674753aeb8fc67004ddf2dd4b45fda1` | Implementación y equivalencia disponibles; falta registro activo y scoring versionado |
 
+El bundle migrado R06 conserva el alias interno
+`xgboost_operativo_segmento_random_dia`; la identidad publicada por la app y
+usada en el descriptor activo es
+`xgboost_operativo_segmento_random_dia_estratificado_mes`. No se modifica el
+binario congelado: el descriptor explicita la identidad canónica.
+
 Las tres familias usan la referencia territorial `v2026_05_25` en la
 publicación. No se incorpora en esta transición el candidato ZL demográfico ni
 los candidatos de la reevaluación T032.
@@ -57,3 +63,7 @@ modelo anterior recuperable.
 Quedan cerradas la identidad de los tres modelos y la regla de reemplazo futuro.
 Los siguientes trabajos son registrar y operar ZL, registrar y operar el
 agregado, y luego componer la publicación única de la app.
+
+El registro versionado ZL ya está implementado y validado con fixtures y con la
+estructura del bundle real. Falta ejecutar su activación en el almacén y luego
+construir el scoring ZL versionado.

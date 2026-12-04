@@ -401,8 +401,9 @@ Se agregaron el preflight y el ejecutor diario de Zona Limpia. El recorrido usa
 el modelo, las referencias y los derivados activos, lee solo la particion
 mensual necesaria y activa `scoring/zona_limpia/current.json` al final. La
 prueba sintetica dio `SCORING_ZL_VERSIONADO_OK` y el preflight real para
-2026-10-08 dio `SCORING_ZL_PREFLIGHT_READY`. La corrida real queda a cargo del
-usuario; no se entreno ni se publico scoring en esta sesion.
+2026-10-08 dio `SCORING_ZL_PREFLIGHT_READY`. El usuario ejecuto la corrida y
+activo `scoring_zl_20261008_47c149202931`, con 7487 predicciones para ese dia.
+No se entreno ningun modelo.
 
 ### Registro inicial A0/P3 - 2026-12-04
 
@@ -411,6 +412,19 @@ lector del puntero activo y rechazo de reemplazo implicito. El fixture dio
 `REGISTRO_MODELO_AGREGADO_OK` y el bundle real coincidio con el SHA-256 fijado
 en el inventario. La activacion real queda a cargo del usuario; el scoring
 agregado diario sigue pendiente.
+
+### Proximos componentes al cierre 2026-12-04
+
+1. Ejecutar y confirmar el registro real `a0_p3_compacto_r07`.
+2. Implementar el preflight y scoring agregado fuera del periodo de
+   entrenamiento, usando historia suficiente, geografia y calendario
+   versionados; no reutilizar A0 final sobre fechas de entrenamiento.
+3. Persistir la serie `P3_compacto` por segmento, barrio y Montevideo con
+   manifiesto y puntero recuperables.
+4. Componer productos coherentes para la app con COM, ZL y agregado; validar
+   versiones espaciales, fechas, conteos y sumas territoriales antes de activar.
+5. Agregar el entrypoint operativo unico y reservar para el usuario las
+   corridas largas y la aceptacion real Impala/S3 en Cloudera.
 
 ## Criterio de finalizacion
 

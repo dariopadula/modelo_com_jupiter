@@ -91,7 +91,14 @@ Acceso por propietario, entregas fuentes_v2 con cierre explicito, extractor mens
 
 ## Próximo paso
 
-[R09 — Acceso dual, extraccion y publicacion](../tareas/R09_acceso_publicacion.md), en proceso, pendiente de validacion remota cuando haya ubicaciones confirmadas. La [tarea actual](../tareas/actual.md) enlaza la ficha.
+R10 está en proceso. COM quedó coherente y puntuado al 08/10/2026. Zona Limpia
+quedó registrada con sus referencias y el usuario activó
+`scoring_zl_20261008_47c149202931`, con 7.487 predicciones. El registro
+versionado A0/P3 ya está implementado y validado contra el hash real; falta que
+el usuario lo active. Después corresponde implementar su scoring diario,
+componer la publicación única COM/ZL/agregado y recién entonces integrar el
+entrypoint operativo. R09 conserva aparte la aceptación Impala/S3 real en
+Cloudera.
 
 ## No verificado
 
@@ -106,6 +113,15 @@ Al retomar: R09, con validacion local aprobada y comprobacion remota diferida po
 ## Cierre de sesion 22/10/2026
 
 Mini auditoria de wiki realizada segun AGENTS: revisados estado y terminos de pendientes; corregidas referencias obsoletas a R02 y validaciones R08. Backlog original T034-T040 conservado aparte. No repetir entrenamientos ni construir otra vez el historico: publicacion completa en `runtime/r08_app_completa_20261022_150057/publicacion`; piloto versionado R09 en `runtime/r09_piloto_20261022_153807/almacen`. Para retomar leer este estado, tareas/actual.md y la ficha R09. Pendiente remoto detallado en [R09](acceso_publicacion_r09.md). No hubo nuevas corridas funcionales en el cierre; solo comprobaciones documentales. Git sigue ignorando reconstruccion/; inclusion pendiente, no se modifico .gitignore ni se hicieron commits.
+
+## Cierre de sesión 04/12/2026
+
+Mini auditoría de wiki realizada según AGENTS. Se corrigió el puntero de tarea
+actual y se registraron las salidas COM/ZL efectivamente activas. No se ejecutó
+el registro real A0/P3 ni se inició su scoring. Al retomar, leer
+`tareas/actual.md`, R10 y `cerebro_rf/modelos_app_r10.md`; no reconstruir el
+histórico ni reentrenar modelos. Las corridas largas y la aceptación remota
+siguen a cargo del usuario.
 
 ## Límites
 

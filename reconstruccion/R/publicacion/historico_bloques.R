@@ -442,6 +442,7 @@ rf_build_historic_app_publication <- function(store, seed, through, output,
   zl_columns <- rf_zl_source_feature_columns(plan$zl_model$bundle)
   zl_source <- rf_read_historic_features(store, processed,
     plan$from, plan$through, zl_columns, file.path(cache, "features_zl"))
+  zl_source <- zl_source[cluster_existente_dia == TRUE]
   zl_source[, anio_mes := as.integer(format(dia, "%Y%m"))]
   zl_features <- rf_prepare_zl_features(zl_source,
     plan$zl_references$segment, plan$zl_references$holidays,
@@ -466,6 +467,7 @@ rf_build_historic_app_publication <- function(store, seed, through, output,
   aggregate_context <- rf_read_historic_features(store, processed,
     plan$from - 130L, plan$through, aggregate_columns,
     file.path(cache, "features_agregado"))
+  aggregate_context <- aggregate_context[cluster_existente_dia == TRUE]
   aggregate_context[
     dia > data.table::as.IDate(closed_through),
     tuvo_reclamo := NA_integer_

@@ -151,6 +151,12 @@ activa `scoring/zona_limpia/current.json` al final.
 `registrar_modelo_agregado_inicial.R` registra el bundle fijo A0/P3_compacto
 como modelo activo versionado. No entrena ni calcula pronosticos.
 
+`registrar_referencias_agregado_iniciales.R` une y versiona barrio, segmento y
+feriados. `validar_scoring_agregado.R` comprueba el contexto mensual sin
+puntuar. `ejecutar_scoring_agregado.R` lee 130 dias de contexto, fuerza el
+observado del dia objetivo a desconocido y publica segmento, barrio y
+Montevideo bajo `scoring/agregado/current.json`.
+
 La tarea 2C agrega `inicializar_pipeline_local.R`. Inicializa una raiz nueva
 desde los dos Parquet originales, llama a 2A/2B y coteja las particiones
 canonicas contra una referencia. No modifica `data/crudos` ni usa S3.

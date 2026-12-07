@@ -23,7 +23,8 @@ rf_aggregate_calendar <- function(data, calendar) {
 # Entradas: features COM canonicas, geografia versionada y calendario de splits/feriados.
 # Salida: base A0 sin filtro de levantes y base P3 con universo legado de 90 observaciones.
 # Los targets desconocidos siguen NA; nunca se convierten en ceros observados.
-rf_build_aggregate <- function(features, geography, calendar, holidays) {
+rf_build_aggregate <- function(features, geography, calendar, holidays,
+    include_outside_split = FALSE) {
   data <- data.table::copy(data.table::as.data.table(features))
   geo <- data.table::copy(data.table::as.data.table(geography))
   required <- c("version_cluster", "cluster_id", "dia", "tuvo_reclamo",
@@ -93,7 +94,10 @@ rf_build_aggregate <- function(features, geography, calendar, holidays) {
     rms_q_7 = sqrt(mean(q_7^2)), rms_w_7 = sqrt(mean((q_7 * h_exceso)^2)),
     media_q_7 = mean(q_7), media_q_60 = mean(q_60)), by = .(dia_objetivo, barrio, segmento)]
   p3 <- p3[anchor, on = c("dia_objetivo", "barrio", "segmento"), nomatch = 0]
-  p3 <- rf_aggregate_calendar(p3, calendar)[split_modelo != "fuera_split"]
+  p3 <- rf_aggregate_calendar(p3, calendar)
+  if (!isTRUE(include_outside_split)) {
+    p3 <- p3[split_modelo != "fuera_split"]
+  }
   p3[, `:=`(prop_reclamo = observado / n_clusters, delta_q_7_60 = media_q_7 - media_q_60,
     es_feriado = as.integer(dia_objetivo %in% data.table::as.IDate(holidays)))]
   a0[, version_cluster := spatial_version]

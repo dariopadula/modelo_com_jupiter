@@ -426,6 +426,18 @@ agregado diario sigue pendiente.
 5. Agregar el entrypoint operativo unico y reservar para el usuario las
    corridas largas y la aceptacion real Impala/S3 en Cloudera.
 
+### Preflight A0/P3 versionado - 2026-12-06
+
+Se agregaron referencias versionadas de barrio, segmento y feriados, junto con
+el preflight y ejecutor diario A0/P3. La receta conserva por defecto el alcance
+R07 y habilita explicitamente fechas `fuera_split` solo para operacion posterior
+al entrenamiento. El dia objetivo se marca con observado desconocido antes de
+construir ventanas D-2. Pasaron `REGISTRO_REFERENCIAS_AGREGADO_OK` y
+`SCORING_AGREGADO_VERSIONADO_OK`. Se activaron las referencias reales
+`aggregate_ref_v2026_05_25_ef21d13125ff`, con 9168 clusters y 80 feriados. El
+preflight real dio `SCORING_AGREGADO_PREFLIGHT_READY` para 2026-10-08, contexto
+desde 2026-05-31. La inferencia real queda a cargo del usuario.
+
 ## Criterio de finalizacion
 
 ### Estructura local y S3

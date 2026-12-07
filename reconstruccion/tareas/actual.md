@@ -7,14 +7,16 @@ activos. COM esta puntuado al 2026-10-08. Zona Limpia activo la version
 
 El modelo `a0_p3_compacto_r07` esta activo. Sus referencias de barrio,
 segmento y feriados quedaron versionadas como
-`aggregate_ref_v2026_05_25_ef21d13125ff`. El preflight para 2026-10-08 esta
-listo; no se ejecuto aun la inferencia real.
+`aggregate_ref_v2026_05_25_ef21d13125ff`. El scoring agregado real activo
+`scoring_aggregate_20261008_7d9ab253eb8d`, con 879 segmentos y 62 barrios. El
+maestro y mapa de la app quedaron registrados como
+`app_ref_v2026_05_25_5ad9106aa793`. El preflight de publicacion unificada paso.
 
 R09 conserva pendiente la validacion real Impala/S3 en Cloudera. Ese pendiente
 no modifica la identidad local de los modelos, pero debe completarse antes de
 la aceptacion remota final de R10.
 
-Siguiente componente: ejecutar el scoring A0/P3 para 2026-10-08 y verificar su
-puntero. Despues corresponde componer los productos de la app y validar una
-publicacion unica COM/ZL/agregado.
+Siguiente componente: construir la publicacion local COM/ZL/agregado para
+2026-10-08. Despues se publica con una version nueva y se activa solo tras
+validar el inventario.
 [Inventario acordado](../cerebro_rf/modelos_app_r10.md) | [Indice](index.md).

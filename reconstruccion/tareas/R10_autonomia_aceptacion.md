@@ -438,6 +438,18 @@ construir ventanas D-2. Pasaron `REGISTRO_REFERENCIAS_AGREGADO_OK` y
 preflight real dio `SCORING_AGREGADO_PREFLIGHT_READY` para 2026-10-08, contexto
 desde 2026-05-31. La inferencia real queda a cargo del usuario.
 
+### Composicion de productos app - 2026-12-06
+
+El usuario activo `scoring_aggregate_20261008_7d9ab253eb8d`, con 879 segmentos
+y 62 barrios. Se agrego el registro versionado del maestro y mapa de la app, y
+quedo activo `app_ref_v2026_05_25_5ad9106aa793` con 9168 clusters. El nuevo
+ensamblador adapta COM/ZL y la serie A0/P3 al contrato R08 sin recalcular
+scores, valida rankings, suma barrial y referencias, y escribe primero en
+staging. Pasaron `REGISTRO_REFERENCIAS_APP_OK` y
+`ENSAMBLAR_ACTIVOS_APP_OK`; el preflight real dio
+`PUBLICACION_APP_PREFLIGHT_READY` para 2026-10-08. La construccion y
+publicacion reales quedan a cargo del usuario.
+
 ## Criterio de finalizacion
 
 ### Estructura local y S3

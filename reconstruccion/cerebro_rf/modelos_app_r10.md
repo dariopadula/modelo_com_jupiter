@@ -18,7 +18,7 @@ puntero versionado. La versión anterior debe quedar disponible para rollback.
 |---|---|---|---|
 | COM por clúster/día | `com_reclamo`; logístico reducido D-2 | `modelo_logistico_reducido.rds`, SHA-256 `9d0ba10347f21b999f7347c4e9556b2456815fef221167dce2c9dbf2fe20007d` | Activo como `com_logistico_reducido_d2_r01` |
 | Zona Limpia | `zl_problema`; `operativo_segmento`; escenario `random_dia_estratificado_mes`; versión `xgboost_operativo_segmento_random_dia_estratificado_mes` | Fuente SHA-256 `09af41e1936795c90e581a0c12888d1d6894f6334d16f97bcd3bd1e86d315656`; bundle R06 SHA-256 `98178893e407c89556ff10a4faad5209266185adc08afb2fae4151c81a5228fd` | Activo y puntuado al 2026-10-08: `scoring_zl_20261008_47c149202931`, 7487 filas |
-| Pronóstico agregado COM | A0 + corrector `P3_compacto` | A0 SHA-256 `01caa8cf931e21d96aaf06b3c68e7f6a586c8685d0b25057269f0127fce2dd78`; P3 SHA-256 `2e2b2c7bb28b68b39353b1c1018786030c52896ab68512dfd263235262230c1b`; bundle R07 SHA-256 `a84de59145ddd1c4d6ca4eb0be7d6bc99674753aeb8fc67004ddf2dd4b45fda1` | Modelo y referencias activos; preflight listo al 2026-10-08; inferencia real pendiente |
+| Pronóstico agregado COM | A0 + corrector `P3_compacto` | A0 SHA-256 `01caa8cf931e21d96aaf06b3c68e7f6a586c8685d0b25057269f0127fce2dd78`; P3 SHA-256 `2e2b2c7bb28b68b39353b1c1018786030c52896ab68512dfd263235262230c1b`; bundle R07 SHA-256 `a84de59145ddd1c4d6ca4eb0be7d6bc99674753aeb8fc67004ddf2dd4b45fda1` | Activo al 2026-10-08: `scoring_aggregate_20261008_7d9ab253eb8d`, 879 segmentos y 62 barrios |
 
 El bundle migrado R06 conserva el alias interno
 `xgboost_operativo_segmento_random_dia`; la identidad publicada por la app y
@@ -64,7 +64,7 @@ Quedan cerradas la identidad de los tres modelos y la regla de reemplazo futuro.
 Los siguientes trabajos son registrar y operar ZL, registrar y operar el
 agregado, y luego componer la publicación única de la app.
 
-Zona Limpia ya quedó registrada y puntuada en el almacén local. A0/P3 y sus
-referencias también están activos, y su preflight pasó para el 08/10/2026. El
-siguiente trabajo es ejecutar esa inferencia y luego componer la publicación
-única consumida por la app.
+Las tres familias ya están activas para el 08/10/2026. El maestro y mapa de la
+app también quedaron versionados, y el preflight de composición pasó. El
+siguiente trabajo es construir, publicar y activar la versión única consumida
+por la app.

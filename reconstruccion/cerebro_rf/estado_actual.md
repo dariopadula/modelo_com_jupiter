@@ -93,12 +93,13 @@ Acceso por propietario, entregas fuentes_v2 con cierre explicito, extractor mens
 
 R10 está en proceso. COM quedó coherente y puntuado al 08/10/2026. Zona Limpia
 quedó registrada con sus referencias y el usuario activó
-`scoring_zl_20261008_47c149202931`, con 7.487 predicciones. A0/P3 y sus
-referencias de barrio, segmento y feriados están activos; el preflight para el
-08/10/2026 pasó con contexto desde el 31/05/2026. Falta que el usuario ejecute
-la inferencia real. Después corresponde componer la publicación única
-COM/ZL/agregado y recién entonces integrar el entrypoint operativo. R09
-conserva aparte la aceptación Impala/S3 real en Cloudera.
+`scoring_zl_20261008_47c149202931`, con 7.487 predicciones. A0/P3 activó
+`scoring_aggregate_20261008_7d9ab253eb8d`, con 879 segmentos y 62 barrios. El
+maestro y mapa quedaron registrados y el preflight de composición única pasó.
+Falta que el usuario construya la publicación local, la publique con una
+versión nueva y la active tras validar su inventario. Después corresponde
+integrar el entrypoint operativo. R09 conserva aparte la aceptación Impala/S3
+real en Cloudera.
 
 ## No verificado
 

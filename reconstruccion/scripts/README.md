@@ -157,6 +157,11 @@ puntuar. `ejecutar_scoring_agregado.R` lee 130 dias de contexto, fuerza el
 observado del dia objetivo a desconocido y publica segmento, barrio y
 Montevideo bajo `scoring/agregado/current.json`.
 
+`registrar_referencias_app_iniciales.R` conserva el maestro y mapa vigentes.
+`validar_publicacion_app.R` comprueba que COM, ZL, agregado y referencias
+pertenezcan al mismo corte. `construir_publicacion_activa_app.R` adapta esas
+salidas al contrato R08 y escribe una publicacion local nueva; no la activa.
+
 La tarea 2C agrega `inicializar_pipeline_local.R`. Inicializa una raiz nueva
 desde los dos Parquet originales, llama a 2A/2B y coteja las particiones
 canonicas contra una referencia. No modifica `data/crudos` ni usa S3.

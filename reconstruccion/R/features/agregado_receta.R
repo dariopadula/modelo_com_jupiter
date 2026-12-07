@@ -8,6 +8,23 @@ rf_rolling_aggregate <- function(values, n, lag = 2L) {
     data.table::shift(accumulated, n + lag, fill = 0)
 }
 
+# Reproduce una ventana calculada sobre un contexto diario recortado, sin
+# reconstruir por separado los 130 dias para cada fecha objetivo.
+rf_rolling_aggregate_context <- function(values, dates, n, lag = 2L,
+    context_days = 130L) {
+  values <- as.double(values)
+  dates <- as.integer(dates)
+  position <- seq_along(values)
+  upper <- position - as.integer(lag)
+  first <- findInterval(dates - as.integer(context_days) - 1L, dates) + 1L
+  lower <- pmax(first, upper - as.integer(n) + 1L)
+  accumulated <- c(0, cumsum(values))
+  result <- numeric(length(values))
+  valid <- upper >= lower & upper >= 1L
+  result[valid] <- accumulated[upper[valid] + 1L] - accumulated[lower[valid]]
+  result
+}
+
 # Asigna el split historico explicito y un calendario estable independiente del idioma del SO.
 rf_aggregate_calendar <- function(data, calendar) {
   data <- data.table::copy(data)
@@ -24,7 +41,7 @@ rf_aggregate_calendar <- function(data, calendar) {
 # Salida: base A0 sin filtro de levantes y base P3 con universo legado de 90 observaciones.
 # Los targets desconocidos siguen NA; nunca se convierten en ceros observados.
 rf_build_aggregate <- function(features, geography, calendar, holidays,
-    include_outside_split = FALSE) {
+    include_outside_split = FALSE, context_days = NULL) {
   data <- data.table::copy(data.table::as.data.table(features))
   geo <- data.table::copy(data.table::as.data.table(geography))
   required <- c("version_cluster", "cluster_id", "dia", "tuvo_reclamo",
@@ -52,6 +69,13 @@ rf_build_aggregate <- function(features, geography, calendar, holidays,
   data[is.na(segmento) | !nzchar(segmento), segmento := "SIN_SEGMENTO"]
   data.table::setnames(data, "dia", "dia_objetivo")
   data.table::setorder(data, cluster_id, dia_objetivo)
+  rolling <- function(values, dates, window) {
+    if (is.null(context_days)) {
+      return(rf_rolling_aggregate(values, window))
+    }
+    rf_rolling_aggregate_context(values, dates, window,
+      context_days = context_days)
+  }
   data[, y := as.integer(tuvo_reclamo)]
   a0 <- data[, .(n_clusters = .N, clusters_con_reclamo = sum(y)),
     by = .(dia_objetivo, barrio, segmento)]
@@ -66,7 +90,17 @@ rf_build_aggregate <- function(features, geography, calendar, holidays,
   neighborhood[, q90_old := data.table::shift(data.table::frollsum(events, 90L), 2L) /
     data.table::shift(data.table::frollsum(exposure, 90L), 2L), by = barrio]
   data[neighborhood, on = c("barrio", "dia_objetivo"), q90_old := i.q90_old]
-  data[, old_history := seq_len(.N) >= 92L & is.finite(q90_old), by = cluster_id]
+  if (is.null(context_days)) {
+    data[, old_history := seq_len(.N) >= 92L & is.finite(q90_old),
+      by = cluster_id]
+  } else {
+    data[, old_history := {
+      days <- as.integer(dia_objetivo)
+      observations <- seq_along(days) - findInterval(
+        days - as.integer(context_days) - 1L, days)
+      observations >= 92L & is.finite(q90_old)
+    }, by = cluster_id]
+  }
   data[, h_exceso := pmin(pmax(mean_ratio_tiempo_periodo_pred - 1, 0), 3)]
   anchor <- data[old_history & is.finite(h_exceso), .(
     valid = all(is.finite(c(mean(mean_tiempo_desde_ultimo_levante_pred, na.rm = TRUE),
@@ -76,13 +110,16 @@ rf_build_aggregate <- function(features, geography, calendar, holidays,
 
   # Las cinco ventanas condicionan la cobertura del original; P3 consume solo 7 y 60.
   for (window in c(7L, 15L, 30L, 60L, 90L)) {
-    global[, q_global := rf_rolling_aggregate(events, window) / rf_rolling_aggregate(exposure, window)]
+    global[, q_global := rolling(events, dia_objetivo, window) /
+      rolling(exposure, dia_objetivo, window)]
     neighborhood[global, on = "dia_objetivo", q_global := i.q_global]
-    neighborhood[, q_neighborhood := (rf_rolling_aggregate(events, window) + 200 * q_global) /
-      (rf_rolling_aggregate(exposure, window) + 200), by = barrio]
+    neighborhood[, q_neighborhood := (
+      rolling(events, dia_objetivo, window) + 200 * q_global) /
+      (rolling(exposure, dia_objetivo, window) + 200), by = barrio]
     data[neighborhood, on = c("barrio", "dia_objetivo"), q_neighborhood := i.q_neighborhood]
-    data[, (paste0("q_", window)) := (rf_rolling_aggregate(y, window) + 30 * q_neighborhood) /
-      (rf_rolling_aggregate(rep(1, .N), window) + 30), by = cluster_id]
+    data[, (paste0("q_", window)) := (
+      rolling(y, dia_objetivo, window) + 30 * q_neighborhood) /
+      (rolling(rep(1, .N), dia_objetivo, window) + 30), by = cluster_id]
   }
   q_columns <- paste0("q_", c(7L, 15L, 30L, 60L, 90L))
   finite_columns <- c(q_columns, "mean_tiempo_desde_ultimo_levante_pred", "mean_levante_periodo",

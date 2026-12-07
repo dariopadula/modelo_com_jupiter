@@ -9,6 +9,7 @@ source(file.path(root, "R/configuracion/runtime_r07.R"))
 rf_init_r07()
 library(data.table)
 source(file.path(root, "R/features/com_receta.R"))
+source(file.path(root, "R/features/agregado_receta.R"))
 source(file.path(root, "R/modelos/com_logistico.R"))
 source(file.path(root, "R/publicacion/productos_app.R"))
 source(file.path(root, "R/publicacion/historico_bloques.R"))
@@ -81,6 +82,20 @@ anchor_geo <- data.table::data.table(
 anchor <- rf_historic_aggregate_anchor(anchor_features, anchor_geo,
   max(anchor_days), max(anchor_days))
 stopifnot(identical(anchor$segmento, "1"))
+
+# La ventana vectorizada reproduce el recorte diario aun con dias faltantes.
+rolling_days <- data.table::as.IDate("2025-01-01") +
+  c(0:75, 100:115, 140:205)
+rolling_values <- seq_along(rolling_days) %% 5L
+rolling_block <- rf_rolling_aggregate_context(
+  rolling_values, rolling_days, 60L, context_days = 130L
+)
+rolling_daily <- vapply(seq_along(rolling_days), function(index) {
+  keep <- rolling_days >= rolling_days[[index]] - 130L &
+    rolling_days <= rolling_days[[index]]
+  tail(rf_rolling_aggregate(rolling_values[keep], 60L), 1L)
+}, numeric(1))
+stopifnot(max(abs(rolling_block - rolling_daily)) < 1e-12)
 
 make_scores <- function(days) {
   scores <- data.table::CJ(

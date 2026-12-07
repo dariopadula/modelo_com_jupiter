@@ -521,7 +521,8 @@ rf_build_historic_app_publication <- function(store, seed, through, output,
   calendar <- list(train = integer(), valid = integer(), test = integer())
   prepared <- rf_build_aggregate(aggregate_context,
     plan$aggregate_references$geography, calendar,
-    plan$aggregate_references$holidays, include_outside_split = TRUE)
+    plan$aggregate_references$holidays, include_outside_split = TRUE,
+    context_days = 130L)
   operational_anchor <- rf_historic_aggregate_anchor(
     aggregate_context, plan$aggregate_references$geography,
     plan$from, plan$through

@@ -16,7 +16,9 @@ R09 conserva pendiente la validacion real Impala/S3 en Cloudera. Ese pendiente
 no modifica la identidad local de los modelos, pero debe completarse antes de
 la aceptacion remota final de R10.
 
-Siguiente componente: construir la publicacion local COM/ZL/agregado para
-2026-10-08. Despues se publica con una version nueva y se activa solo tras
-validar el inventario.
+La publicacion local COM/ZL/agregado para 2026-10-08 ya fue construida,
+publicada y validada visualmente. Se agrego el entrypoint operativo unico y la
+referencia espacial que necesita para continuar derivados. El siguiente paso
+es que el usuario ejecute una corrida local idempotente; despues corresponde la
+aceptacion real en Cloudera con la entrega S3 y los prefijos definitivos.
 [Inventario acordado](../cerebro_rf/modelos_app_r10.md) | [Indice](index.md).

@@ -162,6 +162,19 @@ Montevideo bajo `scoring/agregado/current.json`.
 pertenezcan al mismo corte. `construir_publicacion_activa_app.R` adapta esas
 salidas al contrato R08 y escribe una publicacion local nueva; no la activa.
 
+`registrar_referencia_pipeline_inicial.R` incorpora una sola vez los miembros
+de clusters requeridos para actualizar asignaciones y features. La referencia
+queda versionada dentro del almacen procesado y, por eso, el mismo lector sirve
+en local y S3.
+
+`ejecutar_pipeline_operativo.R <dia_objetivo> [config.dcf] [context_days]`
+coordina la entrega vigente, archivo, reconciliacion, derivados, scoring COM,
+scoring ZL, A0/P3 y publicacion de la app. Es idempotente: si el corte y su
+procedencia ya estan activos no crea otra version. Las rutas locales se toman
+de `INGESTA_LOCAL_ROOT`, `PIPELINE_LOCAL_ROOT` y `APP_LOCAL_ROOT`; en Cloudera
+se usan los prefijos S3 del DCF. La cache temporal se elimina al terminar. El
+script no extrae desde Impala, no reentrena y no ejecuta el bootstrap inicial.
+
 La tarea 2C agrega `inicializar_pipeline_local.R`. Inicializa una raiz nueva
 desde los dos Parquet originales, llama a 2A/2B y coteja las particiones
 canonicas contra una referencia. No modifica `data/crudos` ni usa S3.

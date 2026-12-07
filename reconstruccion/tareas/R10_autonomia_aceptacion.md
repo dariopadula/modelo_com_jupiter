@@ -448,7 +448,22 @@ scores, valida rankings, suma barrial y referencias, y escribe primero en
 staging. Pasaron `REGISTRO_REFERENCIAS_APP_OK` y
 `ENSAMBLAR_ACTIVOS_APP_OK`; el preflight real dio
 `PUBLICACION_APP_PREFLIGHT_READY` para 2026-10-08. La construccion y
-publicacion reales quedan a cargo del usuario.
+publicacion reales quedaron confirmadas por el usuario.
+
+### Entry point operativo unico - 2026-12-07
+
+Se agrego `scripts/ejecutar_pipeline_operativo.R`. El mismo comando selecciona
+rutas locales o prefijos S3 mediante DCF, materializa la entrega vigente y
+coordina archivo, reconciliacion, derivados, los tres scorings y la publicacion
+activa de la app. Cada etapa conserva su puntero transaccional y la publicacion
+usa una identidad determinista de procedencia, por lo que una repeticion
+coherente no crea otra version.
+
+La referencia de miembros de clusters quedo versionada como
+`pipeline_ref_v2026_05_25_d1cd58d0ec96`. Pasaron
+`REGISTRO_REFERENCIA_PIPELINE_OK` y `PIPELINE_OPERATIVO_LIVIANO_OK`; estas
+pruebas no leen datos reales ni ejecutan el recorrido completo. La corrida
+local real y la aceptacion Impala/S3 en Cloudera quedan a cargo del usuario.
 
 ## Criterio de finalizacion
 

@@ -23,6 +23,9 @@ rf_config <- function(root, file = NULL, env = Sys.getenv()) {
   root <- rf_root(root)
   defaults <- c(RF_ENVIRONMENT = "local", RF_RUNTIME_PATH = "runtime", INGESTA_INPUT_BACKEND = "local",
     PIPELINE_STORAGE_BACKEND = "local", APP_DATA_SOURCE = "local", RF_EXTRACTOR = "entrega",
+    INGESTA_LOCAL_ROOT = "data/ingesta", INGESTA_LOCAL_MANIFEST_KEY = "manifest.json",
+    PIPELINE_LOCAL_ROOT = "data/procesado/almacen_versionado",
+    APP_LOCAL_ROOT = "data/app/almacen_versionado",
     PIPELINE_S3_CONNECTION = "S3 Object Store", PIPELINE_S3_BUCKET = "", INGESTA_S3_PREFIX = "",
     INGESTA_S3_MANIFEST_KEY = "", PIPELINE_PROCESADO_S3_PREFIX = "", PIPELINE_S3_PREFIX = "",
     APP_S3_CONNECTION = "S3 Object Store",
@@ -61,6 +64,23 @@ rf_config <- function(root, file = NULL, env = Sys.getenv()) {
       values[[key]] <- "cloudera_s3"
     pick(key, c("local", "cloudera_s3"))
   }
+
+  for (key in c("INGESTA_LOCAL_ROOT", "PIPELINE_LOCAL_ROOT", "APP_LOCAL_ROOT")) {
+    value <- gsub("\\\\", "/", values[[key]])
+    parts <- strsplit(value, "/", fixed = TRUE)[[1L]]
+    if (!nzchar(value) || grepl("^(/|[A-Za-z]:)", value) || any(parts %in% c("", ".", ".."))) {
+      stop("Ruta local insegura en ", key)
+    }
+  }
+  rf_object_key_local <- function(value, key) {
+    value <- gsub("\\\\", "/", value)
+    parts <- strsplit(value, "/", fixed = TRUE)[[1L]]
+    if (!nzchar(value) || grepl("^/|/$|//|:", value) || any(parts %in% c(".", ".."))) {
+      stop("Clave local insegura en ", key)
+    }
+  }
+  rf_object_key_local(values[["INGESTA_LOCAL_MANIFEST_KEY"]],
+    "INGESTA_LOCAL_MANIFEST_KEY")
 
   # Exige valores definitivos para las claves activas.  Entrada: nombres de claves.
   # Salida: ninguna; falla ante vacios o placeholders.

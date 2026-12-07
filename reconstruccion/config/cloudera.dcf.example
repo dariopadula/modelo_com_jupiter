@@ -4,6 +4,10 @@ INGESTA_INPUT_BACKEND: cloudera_s3
 PIPELINE_STORAGE_BACKEND: cloudera_s3
 APP_DATA_SOURCE: cloudera_s3
 RF_EXTRACTOR: entrega
+INGESTA_LOCAL_ROOT: data/ingesta
+INGESTA_LOCAL_MANIFEST_KEY: manifest.json
+PIPELINE_LOCAL_ROOT: data/procesado/almacen_versionado
+APP_LOCAL_ROOT: data/app/almacen_versionado
 PIPELINE_S3_CONNECTION: S3 Object Store
 PIPELINE_S3_BUCKET: <bucket_fuentes>
 INGESTA_S3_PREFIX: data/AD/app_operativa_rf/ingesta

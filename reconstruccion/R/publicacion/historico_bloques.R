@@ -441,6 +441,7 @@ rf_build_historic_app_publication <- function(store, seed, through, output,
   zl_columns <- rf_zl_source_feature_columns(plan$zl_model$bundle)
   zl_source <- rf_read_historic_features(store, processed,
     plan$from, plan$through, zl_columns, file.path(cache, "features_zl"))
+  zl_source[, anio_mes := as.integer(format(dia, "%Y%m"))]
   zl_features <- rf_prepare_zl_features(zl_source,
     plan$zl_references$segment, plan$zl_references$holidays,
     plan$zl_model$bundle$features_numericas)

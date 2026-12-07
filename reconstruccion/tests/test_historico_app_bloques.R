@@ -171,7 +171,9 @@ arrow::write_dataset(make_scores(new_days), new_scores_path,
   format = "parquet", partitioning = c("dia_objetivo", "modelo_id"))
 output <- file.path(temporary, "extended")
 result <- rf_extend_app_publication(
-  seed, new_scores_path, make_series(new_days), master, shape_path, output,
+  seed, new_scores_path,
+  make_series(new_days)[, dia_objetivo := data.table::as.IDate(dia_objetivo)],
+  master, shape_path, output,
   provenance = list(fixture = "block"), label = "historico"
 )
 

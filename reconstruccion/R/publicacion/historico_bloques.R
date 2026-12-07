@@ -259,6 +259,9 @@ rf_extend_app_publication <- function(seed, scores_path, series, master,
   seed_series <- data.table::as.data.table(dplyr::collect(
     arrow::open_dataset(file.path(seed, "historico/serie_historica_com"))
   ))
+  seed_series[, dia_objetivo := as.Date(dia_objetivo)]
+  series <- data.table::copy(data.table::as.data.table(series))
+  series[, dia_objetivo := as.Date(dia_objetivo)]
   series <- data.table::rbindlist(list(seed_series, series),
     use.names = TRUE, fill = FALSE)
   keys <- c("dia_objetivo", "nivel_territorial", "territorio_id", "escenario")

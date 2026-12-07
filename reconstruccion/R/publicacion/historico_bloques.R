@@ -421,6 +421,52 @@ rf_compare_historic_aggregate_endpoint <- function(store, plan, aggregate,
   invisible(TRUE)
 }
 
+# Reproduce en bloque la elegibilidad que el scoring diario evalua dentro de
+# sus 130 dias de contexto. No recalcula una corrida completa por fecha.
+rf_historic_aggregate_anchor <- function(features, geography, from, through,
+    context_days = 130L) {
+  data <- data.table::copy(data.table::as.data.table(features))
+  geo <- data.table::copy(data.table::as.data.table(geography))
+  data[, `:=`(
+    version_cluster = as.character(version_cluster),
+    cluster_id = as.character(cluster_id),
+    dia = data.table::as.IDate(dia)
+  )]
+  geo[, `:=`(
+    version_cluster = as.character(version_cluster),
+    cluster_id = as.character(cluster_id)
+  )]
+  data <- geo[, .(version_cluster, cluster_id, barrio, segmento)][
+    data, on = c("version_cluster", "cluster_id")
+  ]
+  data[, `:=`(
+    barrio = as.character(barrio),
+    segmento = as.character(segmento)
+  )]
+  data[is.na(barrio) | !nzchar(barrio), barrio := "SIN_BARRIO"]
+  data[is.na(segmento) | !nzchar(segmento), segmento := "SIN_SEGMENTO"]
+  data.table::setorder(data, cluster_id, dia)
+  data[, observaciones_contexto := {
+    days <- as.integer(dia)
+    seq_along(days) - findInterval(days - as.integer(context_days) - 1L,
+      days)
+  }, by = cluster_id]
+  data[, h_exceso := pmin(pmax(mean_ratio_tiempo_periodo_pred - 1, 0), 3)]
+  data <- data[
+    dia >= data.table::as.IDate(from) &
+      dia <= data.table::as.IDate(through) &
+      observaciones_contexto >= 92L & is.finite(h_exceso)
+  ]
+  anchor <- data[, .(
+    valid = all(is.finite(c(
+      mean(mean_tiempo_desde_ultimo_levante_pred, na.rm = TRUE),
+      mean(mean_levante_periodo, na.rm = TRUE),
+      mean(mean_ratio_tiempo_periodo_pred, na.rm = TRUE)
+    )))
+  ), by = .(dia_objetivo = dia, barrio, segmento)]
+  anchor[valid == TRUE, .(dia_objetivo, barrio, segmento)]
+}
+
 rf_build_historic_app_publication <- function(store, seed, through, output,
     cache) {
   dir.create(cache, recursive = TRUE, showWarnings = FALSE)
@@ -476,10 +522,16 @@ rf_build_historic_app_publication <- function(store, seed, through, output,
   prepared <- rf_build_aggregate(aggregate_context,
     plan$aggregate_references$geography, calendar,
     plan$aggregate_references$holidays, include_outside_split = TRUE)
+  operational_anchor <- rf_historic_aggregate_anchor(
+    aggregate_context, plan$aggregate_references$geography,
+    plan$from, plan$through
+  )
   aggregate_base <- prepared$p3_base[
     dia_objetivo >= data.table::as.IDate(plan$from) &
       dia_objetivo <= data.table::as.IDate(plan$through)
   ]
+  aggregate_base <- aggregate_base[operational_anchor,
+    on = c("dia_objetivo", "barrio", "segmento"), nomatch = 0]
   aggregate <- rf_score_aggregate(aggregate_base,
     plan$aggregate_model$bundle)
   rf_compare_historic_aggregate_endpoint(store, plan, aggregate,

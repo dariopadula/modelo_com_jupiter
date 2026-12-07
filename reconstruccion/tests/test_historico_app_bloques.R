@@ -59,6 +59,29 @@ stopifnot(
   max(abs(block_scores$pred_prob - daily_scores$pred_prob)) < 1e-12
 )
 
+# La elegibilidad A0/P3 cuenta solo observaciones de los ultimos 130 dias.
+anchor_days <- seq(data.table::as.IDate("2025-01-01"),
+  data.table::as.IDate("2025-07-20"), by = "day")
+anchor_features <- data.table::rbindlist(list(
+  data.table::data.table(cluster_id = "a", dia = anchor_days),
+  data.table::data.table(cluster_id = "b", dia = c(
+    head(anchor_days, 20L), tail(anchor_days, 91L)
+  ))
+))
+anchor_features[, `:=`(
+  version_cluster = "v1",
+  mean_tiempo_desde_ultimo_levante_pred = 2,
+  mean_levante_periodo = 1,
+  mean_ratio_tiempo_periodo_pred = 2
+)]
+anchor_geo <- data.table::data.table(
+  version_cluster = "v1", cluster_id = c("a", "b"),
+  barrio = c("A", "B"), segmento = c("1", "2")
+)
+anchor <- rf_historic_aggregate_anchor(anchor_features, anchor_geo,
+  max(anchor_days), max(anchor_days))
+stopifnot(identical(anchor$segmento, "1"))
+
 make_scores <- function(days) {
   scores <- data.table::CJ(
     dia_objetivo = as.Date(days),

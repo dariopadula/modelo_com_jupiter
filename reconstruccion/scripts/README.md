@@ -176,6 +176,14 @@ de `INGESTA_LOCAL_ROOT`, `PIPELINE_LOCAL_ROOT` y `APP_LOCAL_ROOT`; en Cloudera
 se usan los prefijos S3 del DCF. La cache temporal se elimina al terminar. El
 script no extrae desde Impala, no reentrena y no ejecuta el bootstrap inicial.
 
+`reconstruir_historico_app.R <publicacion_semilla> <dia_hasta> [config.dcf]`
+es el alta historica excepcional. Reutiliza sin recalcular la semilla validada,
+aplica COM, ZL y A0/P3 al tramo nuevo como bloques vectorizados, valida el
+extremo contra los scores activos y activa una publicacion continua. No recorre
+el pipeline completo una vez por dia. `validar_historico_app.R` ejecuta el
+preflight y la equivalencia del extremo sin publicar; tambien recalcula la
+historia COM D-2 una vez, por lo que no es un control instantaneo.
+
 La tarea 2C agrega `inicializar_pipeline_local.R`. Inicializa una raiz nueva
 desde los dos Parquet originales, llama a 2A/2B y coteja las particiones
 canonicas contra una referencia. No modifica `data/crudos` ni usa S3.

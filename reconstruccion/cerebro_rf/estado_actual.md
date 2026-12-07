@@ -99,8 +99,10 @@ publicacion local fue construida, activada y revisada visualmente. El entrypoint
 `scripts/ejecutar_pipeline_operativo.R` ya coordina entrega, crudos, derivados,
 los tres scorings y publicacion mediante configuracion local/S3. La referencia
 espacial activa es `pipeline_ref_v2026_05_25_d1cd58d0ec96`. Falta que el
-usuario ejecute la corrida local idempotente y luego la aceptacion real en
-Cloudera. R09 conserva aparte la aceptacion Impala/S3 real.
+usuario ejecute `reconstruir_historico_app.R`: reutiliza la publicacion R08
+hasta 2026-05-24 y calcula en bloque el tramo hasta 2026-10-08. Despues debe
+abrir la app y confirmar continuidad antes de la aceptacion real en Cloudera.
+R09 conserva aparte la aceptacion Impala/S3 real.
 
 ## No verificado
 

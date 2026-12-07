@@ -35,6 +35,7 @@
     "scripts/publicar_entrega.R",
     "scripts/publicar_productos.R",
     "scripts/reconciliar_crudos.R",
+    "scripts/reconstruir_historico_app.R",
     "scripts/registrar_modelo_agregado_inicial.R",
     "scripts/registrar_modelo_com_inicial.R",
     "scripts/registrar_modelo_zl_inicial.R",
@@ -48,7 +49,8 @@
     "scripts/validar_scoring_agregado.R",
     "scripts/validar_scoring_com.R",
     "scripts/validar_scoring_zl.R",
-    "scripts/validar_entorno_cloudera.R"
+    "scripts/validar_entorno_cloudera.R",
+    "scripts/validar_historico_app.R"
   ],
   "not_deployed": [
     "cerebro_rf",

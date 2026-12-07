@@ -53,7 +53,13 @@ rf_pipeline_publication_matches <- function(store, cache, provenance,
 
   view <- rf_open_publication(store, cache, id)
   manifest <- readRDS(file.path(view$root, "publicacion.rds"))
-  identical(manifest$provenance, provenance)
+  if (is.null(manifest$provenance) ||
+      length(setdiff(names(provenance), names(manifest$provenance)))) {
+    return(FALSE)
+  }
+  all(vapply(names(provenance), function(name) {
+    identical(manifest$provenance[[name]], provenance[[name]])
+  }, logical(1)))
 }
 
 rf_pipeline_update_processed <- function(store, delivery, day, cache) {

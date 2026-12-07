@@ -465,6 +465,22 @@ La referencia de miembros de clusters quedo versionada como
 pruebas no leen datos reales ni ejecutan el recorrido completo. La corrida
 local real y la aceptacion Impala/S3 en Cloudera quedan a cargo del usuario.
 
+### Reconstruccion historica por bloques - 2026-12-07
+
+La publicacion operativa de un dia no reemplaza el historico requerido por la
+app. Se agrego `scripts/reconstruir_historico_app.R`: conserva los 509 dias de
+la semilla R08, del 2025-01-01 al 2026-05-24, y prepara el tramo faltante hasta
+2026-10-08 como un bloque. COM recalcula D-2 una sola vez para toda la historia
+causal; ZL usa una matriz unica y A0/P3 construye una sola base con 130 dias de
+contexto. Solo la validacion de contrato revisa los dias individualmente.
+
+Paso `HISTORICO_APP_BLOQUES_OK`: continuidad, preservacion de la semilla,
+equivalencia entre COM por bloque y cortes sucesivos, productos operativos y
+conteos. La primera comprobacion real acotada detecto correctamente que usar
+directamente las ventanas persistidas no reproducia el score COM activo; el
+constructor fue corregido para recalcular D-2 causalmente. No se ejecuto la
+corrida historica real ni se activo otra publicacion; queda a cargo del usuario.
+
 ## Criterio de finalizacion
 
 ### Estructura local y S3

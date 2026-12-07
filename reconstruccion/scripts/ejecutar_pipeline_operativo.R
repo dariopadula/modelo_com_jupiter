@@ -1,5 +1,5 @@
 # Ejecuta ingesta, derivados, tres scorings y publicacion para un corte.
-# Uso: <dia_objetivo> [config.dcf] [context_days].
+# Uso: <dia_objetivo> [config.dcf|context_days] [context_days].
 
 all_args <- commandArgs(trailingOnly = FALSE)
 script <- sub("^--file=", "", grep("^--file=", all_args, value = TRUE)[[1L]])
@@ -41,10 +41,18 @@ source(file.path(root, "R/operacion/pipeline_operativo.R"))
 
 args <- commandArgs(trailingOnly = TRUE)
 if (!length(args) %in% 1:3) {
-  stop("Uso: ejecutar_pipeline_operativo.R <dia_objetivo> [config.dcf] [context_days]")
+  stop(paste("Uso: ejecutar_pipeline_operativo.R <dia_objetivo>",
+    "[config.dcf|context_days] [context_days]"))
 }
-config_file <- if (length(args) >= 2L && nzchar(args[[2L]])) args[[2L]] else NULL
-context_days <- if (length(args) >= 3L) as.integer(args[[3L]]) else 90L
+second_is_context <- length(args) == 2L && grepl("^[0-9]+$", args[[2L]])
+config_file <- if (length(args) >= 2L && !second_is_context) args[[2L]] else NULL
+context_days <- if (second_is_context) {
+  as.integer(args[[2L]])
+} else if (length(args) >= 3L) {
+  as.integer(args[[3L]])
+} else {
+  90L
+}
 config <- rf_config(root, config_file)
 result <- rf_run_operational_pipeline(config, args[[1L]], context_days)
 

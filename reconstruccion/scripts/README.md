@@ -167,7 +167,8 @@ de clusters requeridos para actualizar asignaciones y features. La referencia
 queda versionada dentro del almacen procesado y, por eso, el mismo lector sirve
 en local y S3.
 
-`ejecutar_pipeline_operativo.R <dia_objetivo> [config.dcf] [context_days]`
+`ejecutar_pipeline_operativo.R <dia_objetivo> [config.dcf|context_days]
+[context_days]`
 coordina la entrega vigente, archivo, reconciliacion, derivados, scoring COM,
 scoring ZL, A0/P3 y publicacion de la app. Es idempotente: si el corte y su
 procedencia ya estan activos no crea otra version. Las rutas locales se toman

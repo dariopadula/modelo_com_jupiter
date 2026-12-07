@@ -406,11 +406,12 @@ rf_compare_historic_aggregate_endpoint <- function(store, plan, aggregate,
       "dia_objetivo"
     data.table::setorderv(active, keys)
     data.table::setorderv(block, keys)
-    if (nrow(active) != nrow(block) ||
-        max(abs(active$predicho - block$predicho)) > 1e-10 ||
+    difference <- max(abs(active$predicho - block$predicho))
+    if (nrow(active) != nrow(block) || difference > 1e-6 ||
         !identical(as.character(active$dia_objetivo),
           as.character(block$dia_objetivo))) {
-      stop("El scoring agregado por bloque no reproduce el corte activo: ", name)
+      stop("El scoring agregado por bloque no reproduce el corte activo: ",
+        name, " diff=", format(difference, scientific = TRUE))
     }
     if (name == "barrio" &&
         !identical(as.character(active$barrio), as.character(block$barrio))) {

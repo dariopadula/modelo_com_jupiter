@@ -1,10 +1,10 @@
-# Solo se materializa la serie agregada COM de evaluacion, nunca el detalle.
+# Solo se materializa la serie agregada COM cerrada, nunca el detalle.
 cargar_serie_evolucion <- function() {
   path <- resolver_path_serie_app()
   if (!dir.exists(path)) return(data.table::data.table())
   dt <- arrow::open_dataset(path) |>
     dplyr::filter(nivel_territorial == "montevideo", escenario == "P3_compacto",
-                  split_modelo %in% c("validacion", "test"), estado_observacion == "cerrado") |>
+                  estado_observacion == "cerrado") |>
     dplyr::collect() |>
     as.data.frame() |>
     data.table::as.data.table()
@@ -40,7 +40,7 @@ evolucion_ui <- function(id, serie) {
         end = fechas[2], min = fechas[1], max = fechas[2], language = "es",
         format = "dd/mm/yyyy", separator = "a"),
       actionButton(ns("restablecer"), "Toda la evaluaci\u00f3n"),
-      span("Montevideo \u00b7 COM \u00b7 Validaci\u00f3n y test. Entrenamiento excluido.")
+      span("Montevideo \u00b7 COM \u00b7 D\u00edas con observaci\u00f3n cerrada.")
     ),
     bslib::card(bslib::card_header("Clusters con reclamo: estimados y observados"),
          p(class = "evolution-chart-note", "Los puntos sobre las l\u00edneas identifican los lunes."),
@@ -68,7 +68,7 @@ evolucion_server <- function(id, serie) {
     })
     output$serie <- renderPlotly({
       dt <- periodo()
-      validate(need(nrow(dt) > 0, "No hay datos de validaci\u00f3n o test en este per\u00edodo."))
+      validate(need(nrow(dt) > 0, "No hay datos observados cerrados en este per\u00edodo."))
       lunes <- filtrar_lunes_evolucion(dt)
       plot_ly(dt, x = ~dia_objetivo) |>
         add_trace(y = ~clusters_observados, name = "Observados", type = "scatter", mode = "lines",
@@ -104,7 +104,7 @@ evolucion_server <- function(id, serie) {
       div(class = "table-responsive", tags$table(class = "table table-striped evolution-metrics",
         tags$thead(tags$tr(tags$th("M\u00e9trica"),
           tags$th("Per\u00edodo seleccionado", tags$small(describir(dt))),
-          tags$th("Validaci\u00f3n + test", tags$small(describir(serie))))),
+          tags$th("Hist\u00f3rico cerrado", tags$small(describir(serie))))),
         tags$tbody(lapply(seq_along(etiquetas), function(i)
           tags$tr(tags$th(etiquetas[i], scope = "row"), tags$td(fmt(actual[i])), tags$td(fmt(total[i])))))))
     })

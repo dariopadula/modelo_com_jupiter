@@ -8,6 +8,10 @@ rf_processed_records <- function(value) {
   value
 }
 
+rf_processed_tables <- function() {
+  c("assignments", "base", "features")
+}
+
 rf_processed_hash <- function(data) {
   values <- lapply(data, function(x) {
     if (inherits(x, c("Date", "POSIXct"))) as.numeric(x) else unname(x)
@@ -157,7 +161,7 @@ rf_import_processed_parquet <- function(store, source, cache) {
   records <- list()
   base_files <- character()
   index <- 0L
-  for (table in c("assignments", "base", "features")) {
+  for (table in rf_processed_tables()) {
     files <- list.files(file.path(source, table), pattern = "\\.parquet$",
       recursive = TRUE, full.names = TRUE)
     for (path in files) {
@@ -195,7 +199,8 @@ rf_update_processed_partitions <- function(store, delta, cache) {
   new_records <- list()
   target_ids <- character()
   index <- 0L
-  for (table in c("assignments", "base", "features")) {
+  for (table in rf_processed_tables()) {
+    if (!table %in% names(delta)) next
     data <- data.table::copy(data.table::as.data.table(delta[[table]]))
     if (!nrow(data)) next
     data[, mes_particion := as.integer(format(as.Date(dia), "%Y%m"))]
@@ -210,6 +215,12 @@ rf_update_processed_partitions <- function(store, delta, cache) {
       incoming <- data[mes_particion == month]
       incoming[, mes_particion := NULL]
       if ("anio_mes" %in% names(incoming)) incoming[, anio_mes := NULL]
+      if (!is.null(existing) && "dia" %in% names(existing)) {
+        existing[, dia := data.table::as.IDate(dia)]
+      }
+      if ("dia" %in% names(incoming)) {
+        incoming[, dia := data.table::as.IDate(dia)]
+      }
       merged <- data.table::rbindlist(list(existing, incoming), use.names = TRUE, fill = FALSE)
       keys <- if (table == "assignments") c("dia", "id") else c("dia", "cluster_id")
       if (anyDuplicated(merged, by = keys)) stop("Claves duplicadas en ", table, "/", month)
@@ -218,7 +229,7 @@ rf_update_processed_partitions <- function(store, delta, cache) {
     }
   }
   retained <- Filter(function(x) !paste(x$table, x$anio_mes) %in% target_ids, previous)
-  checkpoint <- delta[setdiff(names(delta), c("assignments", "base", "features"))]
+  checkpoint <- delta[setdiff(names(delta), rf_processed_tables())]
   checkpoint_record <- rf_processed_stage_checkpoint(checkpoint, staging)
   for (record in new_records) rf_processed_put_record(store, record, cache)
   rf_processed_put_record(store, checkpoint_record, cache)

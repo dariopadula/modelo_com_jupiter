@@ -198,6 +198,31 @@ shiny::testServer(evolucion_server, args = list(serie = serie_evolucion), {
 })
 cat("R08_EVOLUTION_SERVER_OK\n")
 
+# La evolucion incluye cierres posteriores al split de evaluacion original.
+temporary_series <- tempfile("r08_evolution_series_")
+arrow::write_dataset(data.table::data.table(
+  dia_objetivo = as.Date(c("2026-05-24", "2026-05-25")),
+  nivel_territorial = "montevideo",
+  territorio_id = "montevideo",
+  escenario = "P3_compacto",
+  split_modelo = c("test", "fuera_split"),
+  estado_observacion = "cerrado",
+  clusters_estimados = c(10, 11),
+  clusters_observados = c(9, 12),
+  clusters_evaluados = c(100, 100)
+), temporary_series, format = "parquet")
+original_series_resolver <- resolver_path_serie_app
+resolver_path_serie_app <- function() temporary_series
+closed_series <- cargar_serie_evolucion()
+resolver_path_serie_app <- original_series_resolver
+unlink(temporary_series, recursive = TRUE)
+stopifnot(
+  identical(closed_series$dia_objetivo,
+    as.Date(c("2026-05-24", "2026-05-25"))),
+  identical(closed_series$split_modelo, c("test", "fuera_split"))
+)
+cat("R08_EVOLUTION_CLOSED_HISTORY_OK\n")
+
 ui_html <- htmltools::renderTags(ui)$html
 ui_source <- paste(readLines("interfaz.R", warn = FALSE), collapse = "\n")
 stopifnot(

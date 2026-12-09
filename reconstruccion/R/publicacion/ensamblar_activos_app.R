@@ -31,6 +31,10 @@ rf_app_publication_preflight <- function(store, cache, day) {
     return(list(status = "bloqueado", reason = "referencias_app_ausentes"))
   }
   references <- rf_read_app_references(store, file.path(cache, "referencias"))
+  processed_current <- rf_processed_current(store)
+  if (is.null(processed_current)) {
+    return(list(status = "bloqueado", reason = "derivados_ausentes"))
+  }
   manifests <- list(com = com$manifest, zl = zl$manifest,
     aggregate = aggregate$manifest)
   days <- vapply(manifests, function(manifest) manifest$state_day, character(1))
@@ -45,10 +49,64 @@ rf_app_publication_preflight <- function(store, cache, day) {
       any(clusters != references$manifest$cluster_version)) {
     stop("COM, ZL, agregado y referencias no forman un corte coherente")
   }
+  if (!identical(processed_current$manifest$version_id,
+      unname(unique(processed)))) {
+    stop("La publicacion no coincide con los derivados activos")
+  }
   list(status = "listo", day = day, com = com, zl = zl,
     aggregate = aggregate, references = references,
+    processed = processed_current,
+    observations_zl = rf_zl_observations_current(store),
     processed_version_id = unname(unique(processed)),
     cluster_version = unname(unique(clusters)))
+}
+
+# Completa etiquetas ZL solo en dias cerrados. Sin visita conserva target NA.
+rf_apply_zl_observations <- function(zl, observations, closed_through) {
+  zl <- data.table::copy(data.table::as.data.table(zl))
+  observations <- data.table::copy(data.table::as.data.table(observations))
+  zl[, dia_objetivo := as.Date(dia_objetivo)]
+  closed_through <- as.Date(closed_through)
+
+  closed <- if (length(closed_through) == 1L && !is.na(closed_through)) {
+    zl$dia_objetivo <= closed_through
+  } else {
+    rep(FALSE, nrow(zl))
+  }
+  zl[, `:=`(
+    hay_zl_visita_efectiva = data.table::fifelse(closed, 0L, NA_integer_),
+    problema_zl_observado = NA_integer_,
+    n_zl_problema_comparable = data.table::fifelse(closed, 0L, NA_integer_),
+    estado_observacion_zl = data.table::fifelse(
+      closed, "no_observado", "pendiente"
+    )
+  )]
+  if (!nrow(observations)) return(zl[])
+
+  observations[, `:=`(
+    cluster_id = as.character(cluster_id),
+    dia_objetivo = as.Date(dia)
+  )]
+  if (!length(closed_through) || is.na(closed_through) ||
+      any(observations$dia_objetivo > closed_through)) {
+    stop("Hay observados ZL posteriores al cierre declarado")
+  }
+  # El universo observado puede ser mayor que el puntuable: el modelo ZL solo
+  # publica clusters con features elegibles. Enriquecer la interseccion sin
+  # inventar scores para el resto.
+  observations <- observations[
+    zl[, .(cluster_id, dia_objetivo)],
+    on = c("cluster_id", "dia_objetivo"), nomatch = 0L
+  ]
+  if (!nrow(observations)) return(zl[])
+
+  zl[observations, on = c("cluster_id", "dia_objetivo"), `:=`(
+    hay_zl_visita_efectiva = 1L,
+    problema_zl_observado = as.integer(i.hay_zl_problema_comparable),
+    n_zl_problema_comparable = as.integer(i.n_zl_problema_comparable),
+    estado_observacion_zl = "observado"
+  )]
+  zl[]
 }
 
 rf_read_app_parquet <- function(store, record, cache, extension = ".parquet") {
@@ -165,8 +223,18 @@ rf_build_active_app_publication <- function(store, day, output, cache) {
   }
   sources <- rf_read_active_app_sources(store, plan,
     file.path(cache, "fuentes"))
+  observations_zl <- rf_read_zl_observations(store,
+    plan$day, plan$day, file.path(cache, "observados_zl"))
+  zl_closed_through <- if (is.null(plan$observations_zl)) {
+    as.Date(NA)
+  } else {
+    as.Date(plan$observations_zl$manifest$closed_through)
+  }
   scores <- rf_prepare_app_scores(sources$com, sources$zl,
     plan$com$manifest$state_closed_through)
+  zl_rows <- scores$modelo_id == "zl_problema"
+  scores[zl_rows] <- rf_apply_zl_observations(scores[zl_rows],
+    observations_zl, zl_closed_through)
   series <- rf_prepare_app_series(sources$barrio, sources$city)
 
   staging_root <- tempfile("publicacion_app_", tmpdir = cache)
@@ -184,6 +252,11 @@ rf_build_active_app_publication <- function(store, day, output, cache) {
       scoring_com = plan$com$manifest$version_id,
       scoring_zl = plan$zl$manifest$version_id,
       scoring_aggregate = plan$aggregate$manifest$version_id,
+      observations_zl = if (is.null(plan$observations_zl)) {
+        NA_character_
+      } else {
+        plan$observations_zl$manifest$version_id
+      },
       app_reference = plan$references$manifest$reference_version
     ),
     label = paste("Publicacion operativa", as.character(plan$day)))

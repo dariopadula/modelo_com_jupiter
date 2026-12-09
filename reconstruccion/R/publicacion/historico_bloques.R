@@ -505,7 +505,17 @@ rf_build_historic_app_publication <- function(store, seed, through, output,
     file.path(cache, "equivalencia_endpoint"))
 
   closed_through <- as.Date(plan$endpoint$com$manifest$state_closed_through)
+  observations_zl <- rf_read_zl_observations(store,
+    plan$from, plan$through, file.path(cache, "observados_zl"))
+  zl_closed_through <- if (is.null(plan$endpoint$observations_zl)) {
+    as.Date(NA)
+  } else {
+    as.Date(plan$endpoint$observations_zl$manifest$closed_through)
+  }
   scores <- rf_prepare_app_score_block(com, zl, closed_through)
+  zl_rows <- scores$modelo_id == "zl_problema"
+  scores[zl_rows] <- rf_apply_zl_observations(scores[zl_rows],
+    observations_zl, zl_closed_through)
   rm(com, zl)
   arrow::write_dataset(scores, scores_path, format = "parquet",
     partitioning = c("dia_objetivo", "modelo_id"), compression = "zstd")

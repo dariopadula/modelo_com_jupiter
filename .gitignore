@@ -20,6 +20,7 @@
 !/zona_limpia/
 !/reconstruccion/
 /reconstruccion/runtime/
+/reconstruccion/data/
 /reconstruccion/config/pedido_impala_r09.json.example
 
 

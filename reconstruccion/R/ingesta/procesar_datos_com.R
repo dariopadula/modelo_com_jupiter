@@ -85,6 +85,8 @@ rf_process_raw_com <- function(inputs, medir = function(etapa, expresion) force(
   }, add = TRUE)
   levante <- medir("levantes_observados", preparar_datos_levante(
     data.table::copy(inputs$raw_levante), fecha_min = inputs$from, fecha_max = inputs$through))
+  zl_events <- medir("preparacion_observados_zl",
+    rf_prepare_zl_observation_events(data.table::copy(inputs$raw_com)))
   com <- medir("preparacion_com", preparar_datos_com(data.table::copy(inputs$raw_com)))
   if (isTRUE(inputs$daily_cutoffs)) {
     # Las etiquetas COM usan la actividad observada. Las variables predictivas
@@ -106,6 +108,21 @@ rf_process_raw_com <- function(inputs, medir = function(etapa, expresion) force(
     com <- com[dia >= inputs$from & dia <= inputs$through]
     asignaciones <- medir("asignacion_com",
       asignar_com_a_contenedores_activos(com, levante, mapa_observado)$asignaciones_com)
+    if (nrow(zl_events)) {
+      zl_events <- zl_events[
+        dia >= inputs$from & dia <= inputs$through
+      ]
+      if (is.null(inputs$marks$complete_through)) {
+        zl_events <- zl_events[0L]
+      } else {
+        zl_events <- zl_events[
+          dia <= data.table::as.IDate(inputs$marks$complete_through)
+        ]
+      }
+    }
+    observations_zl <- medir("observados_zl",
+      rf_build_zl_observations(zl_events, levante, mapa_observado,
+        unique(referencia$version_cluster), inputs$target_clusters))
     base <- medir("base_cluster_dia", construir_base_cluster_dia(
       operativos, asignaciones, mapa_operativo, limitar_rango_fechas_com = FALSE)$base_cluster_dia)
     base <- base[cluster_id %in% inputs$target_clusters]
@@ -115,6 +132,7 @@ rf_process_raw_com <- function(inputs, medir = function(etapa, expresion) force(
     features <- medir("features_historicas", construir_features_historicas_cluster_dia(
       base, rezago_reclamos_dias = 2L)$features_cluster_dia)
     return(list(assignments = asignaciones, base = base, features = features,
+      observations_zl = observations_zl,
       marks = inputs$marks, version_cluster = unique(referencia$version_cluster),
       cutoff_policy = "01:00_America/Montevideo_y_COM_D-2",
       closure_status = if (is.null(inputs$marks$complete_through)) "no_declarado" else "declarado",
@@ -137,6 +155,21 @@ rf_process_raw_com <- function(inputs, medir = function(etapa, expresion) force(
     from = inputs$from, through = inputs$through, target_clusters = inputs$target_clusters,
     pilot_prediction_day = inputs$pilot_prediction_day)
   result <- rf_process_prepared_com(prepared)
+  if (nrow(zl_events)) {
+    zl_events <- zl_events[
+      dia >= inputs$from & dia <= inputs$through
+    ]
+    if (is.null(inputs$marks$complete_through)) {
+      zl_events <- zl_events[0L]
+    } else {
+      zl_events <- zl_events[
+        dia <= data.table::as.IDate(inputs$marks$complete_through)
+      ]
+    }
+  }
+  result$observations_zl <- medir("observados_zl",
+    rf_build_zl_observations(zl_events, levante, map,
+      unique(map$version_cluster), inputs$target_clusters))
   if (isTRUE(inputs$pilot_prediction_day)) {
     result$pilot_prediction_day <- as.Date(inputs$through)
     result$features_dia <- result$features[dia == dia_objetivo]
@@ -181,10 +214,32 @@ rf_process_raw_com_incremental <- function(previous, inputs,
     stop("El esquema de features incrementales cambio")
   }
 
-  assignments_previous <- data.table::as.data.table(previous$assignments)
-  base_previous <- data.table::as.data.table(previous$base)
-  features_previous <- data.table::as.data.table(previous$features)
-  assignments_block <- data.table::as.data.table(block$assignments)
+  assignments_previous <- data.table::copy(data.table::as.data.table(previous$assignments))
+  base_previous <- data.table::copy(data.table::as.data.table(previous$base))
+  features_previous <- data.table::copy(data.table::as.data.table(previous$features))
+  observations_previous <- if ("observations_zl" %in% names(previous)) {
+    data.table::copy(data.table::as.data.table(previous$observations_zl))
+  } else {
+    rf_empty_zl_observations()
+  }
+  # Arrow recupera fechas como Date, mientras que los bloques nuevos usan
+  # IDate. Normalizar antes de anexar evita que rbindlist rechace clases
+  # temporalmente equivalentes.
+  for (table in list(assignments_previous, base_previous, features_previous,
+      observations_previous)) {
+    if ("dia" %in% names(table)) table[, dia := data.table::as.IDate(dia)]
+  }
+  assignments_block <- data.table::copy(data.table::as.data.table(block$assignments))
+  if ("dia" %in% names(assignments_block)) {
+    assignments_block[, dia := data.table::as.IDate(dia)]
+  }
+  block$base <- data.table::copy(data.table::as.data.table(block$base))
+  block$base[, dia := data.table::as.IDate(dia)]
+  features_new <- data.table::copy(data.table::as.data.table(features_new))
+  features_new[, dia := data.table::as.IDate(dia)]
+  block$observations_zl <- data.table::copy(
+    data.table::as.data.table(block$observations_zl))
+  block$observations_zl[, dia := data.table::as.IDate(dia)]
   if (!nrow(assignments_block)) {
     assignments_block <- assignments_previous[0L]
   } else if (!identical(names(assignments_previous), names(assignments_block))) {
@@ -196,13 +251,18 @@ rf_process_raw_com_incremental <- function(previous, inputs,
     use.names = TRUE, fill = FALSE)
   features <- data.table::rbindlist(list(features_previous, features_new),
     use.names = TRUE, fill = FALSE)
+  observations_zl <- data.table::rbindlist(list(
+    observations_previous, block$observations_zl
+  ), use.names = TRUE, fill = FALSE)
   if (anyDuplicated(assignments, by = c("dia", "id")) ||
       anyDuplicated(base, by = c("dia", "cluster_id")) ||
-      anyDuplicated(features, by = c("dia", "cluster_id"))) {
+      anyDuplicated(features, by = c("dia", "cluster_id")) ||
+      anyDuplicated(observations_zl, by = c("dia", "cluster_id"))) {
     stop("El incremento genero claves duplicadas")
   }
 
   list(assignments = assignments, base = base, features = features,
+    observations_zl = observations_zl,
     marks = block$marks, version_cluster = block$version_cluster,
     cutoff_policy = block$cutoff_policy, closure_status = block$closure_status,
     processed_through = block$processed_through,
@@ -236,6 +296,7 @@ rf_process_raw_com_incremental_state <- function(checkpoint, inputs,
     block$processed_through, estado_previo = checkpoint$feature_state)
   list(assignments = block$assignments, base = block$base,
     features = features_new, marks = block$marks,
+    observations_zl = block$observations_zl,
     version_cluster = block$version_cluster,
     cutoff_policy = block$cutoff_policy,
     closure_status = block$closure_status,

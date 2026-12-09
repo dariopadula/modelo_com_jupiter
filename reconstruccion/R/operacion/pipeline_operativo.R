@@ -36,6 +36,11 @@ rf_pipeline_provenance <- function(plan) {
     scoring_com = plan$com$manifest$version_id,
     scoring_zl = plan$zl$manifest$version_id,
     scoring_aggregate = plan$aggregate$manifest$version_id,
+    observations_zl = if (is.null(plan$observations_zl)) {
+      NA_character_
+    } else {
+      plan$observations_zl$manifest$version_id
+    },
     app_reference = plan$references$manifest$reference_version
   )
 }
@@ -73,7 +78,10 @@ rf_pipeline_update_processed <- function(store, delivery, day, cache) {
   if (day == processed_through) {
     return(list(status = "sin_cambios",
       version_id = current$manifest$version_id,
-      processed_through = processed_through))
+      processed_through = processed_through,
+      observations_zl = NULL,
+      observations_closed_through = NULL,
+      observations_source_id = NULL))
   }
 
   checkpoint <- rf_processed_checkpoint(store, current,
@@ -103,10 +111,15 @@ rf_pipeline_update_processed <- function(store, delivery, day, cache) {
     )
   )
   delta <- rf_process_raw_com_incremental_state(checkpoint, inputs)
+  observations_zl <- delta$observations_zl
+  delta$observations_zl <- NULL
   activation <- rf_update_processed_partitions(store, delta,
     file.path(cache, "escritura"))
   list(status = activation$status, version_id = activation$version_id,
-    processed_through = as.Date(delta$processed_through))
+    processed_through = as.Date(delta$processed_through),
+    observations_zl = observations_zl,
+    observations_closed_through = delivery$com_complete_through,
+    observations_source_id = delivery$delivery_id)
 }
 
 rf_pipeline_publish_app <- function(processed_store, publication_store, day,
@@ -169,6 +182,16 @@ rf_run_operational_pipeline <- function(config, through_day,
     delivery$delivery_id, file.path(cache, "crudos"))
   processed <- rf_pipeline_update_processed(stores$processed,
     delivery, day, file.path(cache, "derivados"))
+  observations_zl <- if (is.null(processed$observations_zl)) {
+    rf_zl_observations_current(stores$processed)
+  } else {
+    rf_write_zl_observations(stores$processed,
+      processed$observations_zl,
+      processed$observations_closed_through,
+      processed$observations_source_id,
+      file.path(cache, "observados_zl"))
+    rf_zl_observations_current(stores$processed)
+  }
   scoring_com <- rf_run_active_com_scoring(stores$processed,
     file.path(cache, "scoring_com"), day)
   scoring_zl <- rf_run_active_zl_scoring(stores$processed,
@@ -185,6 +208,11 @@ rf_run_operational_pipeline <- function(config, through_day,
     archive_status = archive$status,
     raw_version = raw$version_id,
     processed_version = processed$version_id,
+    observations_zl = if (is.null(observations_zl)) {
+      NA_character_
+    } else {
+      observations_zl$manifest$version_id
+    },
     scoring_com = scoring_com$version_id,
     scoring_zl = scoring_zl$version_id,
     scoring_aggregate = scoring_aggregate$version_id,

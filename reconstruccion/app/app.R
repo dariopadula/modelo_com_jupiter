@@ -12,10 +12,9 @@ library(sf)
 library(arrow)
 library(data.table)
 
-for (file in c("acceso/configuracion.R", "acceso/almacen.R", "publicacion/versiones.R",
-    "acceso/lector_app.R")) {
-  source(file.path(root, "R", file), local = app_env, encoding = "UTF-8")
-}
+source(file.path(root, "R/acceso/cargar_acceso.R"), local = app_env,
+  encoding = "UTF-8")
+app_env$rf_load_access(root, envir = app_env)
 
 for (file in c("datos_app.R", "datos_fuente.R", "datos_operacion.R", "mod_seleccion.R",
     "mod_resumen.R", "mod_mapa.R", "mod_lista.R", "mod_scores.R", "mod_evolucion.R",

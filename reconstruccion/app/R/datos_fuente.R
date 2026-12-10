@@ -1,10 +1,17 @@
-# Fija el puntero local/S3 una sola vez; conserva publicacion directa R08.
-.rf_app_context <- rf_app_context(rf_config(root),
-  publication = Sys.getenv("RF_APP_PUBLICATION", ""), store_root = Sys.getenv("RF_APP_STORE", ""))
-.rf_publication_root <- .rf_app_context$root
-.rf_publication <- .rf_app_context$manifest
-if (!identical(.rf_publication$status, "ready")) {
-  stop("La publicacion seleccionada no esta validada")
+# Fija el puntero local/S3 despues de que app.R cargue el modulo de acceso.
+# Shiny evalua automaticamente app/R antes de app.R, por lo que este archivo no
+# debe abrir datos durante su propia carga.
+inicializar_fuente_app <- function(root) {
+  context <- rf_app_context(rf_config(root),
+    publication = Sys.getenv("RF_APP_PUBLICATION", ""),
+    store_root = Sys.getenv("RF_APP_STORE", ""))
+  if (!identical(context$manifest$status, "ready")) {
+    stop("La publicacion seleccionada no esta validada")
+  }
+  .GlobalEnv$.rf_app_context <- context
+  .GlobalEnv$.rf_publication_root <- context$root
+  .GlobalEnv$.rf_publication <- context$manifest
+  invisible(context)
 }
 
 fuente_datos_app <- function() .rf_app_context$backend

@@ -67,7 +67,10 @@ rf_app_shared_manifest <- function(source, id, scratch) {
   }
   paths <- list.files(source, recursive = TRUE, full.names = FALSE)
   paths <- paths[!file.info(file.path(source, paths))$isdir]
-  if (!length(paths) || "inventory.json" %in% paths) {
+  # Una version legacy ya publicada contiene su inventory.json. Ese metadato
+  # describe el formato anterior y no forma parte de la vista app convertida.
+  paths <- setdiff(paths, "inventory.json")
+  if (!length(paths)) {
     stop("Inventario legacy invalido")
   }
   invisible(lapply(paths, rf_object_key))

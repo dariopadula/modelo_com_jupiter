@@ -11,10 +11,11 @@ rf_app_context <- function(config, publication = "", store_root = "", ops = NULL
   }
   store <- rf_store(config, "app", store_root, ops)
   cache <- file.path(config$values[["RF_RUNTIME_PATH"]], "cache_app")
-  view <- rf_open_publication(store, cache)
+  view <- rf_open_app_publication(store, cache)
   paths <- view$inventory$files$path
   # El detalle historico se materializa despues, solo por fecha y familia elegidas.
-  rf_fetch_files(view, paths[!startsWith(paths, "historico/detalle_cluster_dia/")])
+  rf_fetch_app_files(view,
+    paths[!startsWith(paths, "historico/detalle_cluster_dia/")])
   list(root = view$root, manifest = readRDS(file.path(view$root, "publicacion.rds")),
     backend = backend, view = view)
 }
@@ -28,5 +29,5 @@ rf_app_fetch_day <- function(context, day, family) {
   paths <- view$inventory$files$path
   paths <- paths[startsWith(paths, prefix)]
   if (!length(paths)) stop("No existe detalle para la fecha/modelo seleccionados")
-  rf_fetch_files(view, paths)
+  rf_fetch_app_files(view, paths)
 }

@@ -259,6 +259,7 @@ rf_extend_app_publication <- function(seed, scores_path, series, master,
   seed_series <- data.table::as.data.table(dplyr::collect(
     arrow::open_dataset(file.path(seed, "historico/serie_historica_com"))
   ))
+  if ("anio_mes" %in% names(seed_series)) seed_series[, anio_mes := NULL]
   seed_series[, dia_objetivo := as.Date(dia_objetivo)]
   series <- data.table::copy(data.table::as.data.table(series))
   series[, dia_objetivo := as.Date(dia_objetivo)]
@@ -270,8 +271,9 @@ rf_extend_app_publication <- function(seed, scores_path, series, master,
   }
   series_path <- file.path(staged, "historico/serie_historica_com")
   unlink(series_path, recursive = TRUE)
+  series[, anio_mes := format(dia_objetivo, "%Y-%m")]
   arrow::write_dataset(series, series_path, format = "parquet",
-    compression = "zstd")
+    partitioning = "anio_mes", compression = "zstd")
 
   master_path <- file.path(staged, "referencia/maestro_clusters")
   unlink(master_path, recursive = TRUE)

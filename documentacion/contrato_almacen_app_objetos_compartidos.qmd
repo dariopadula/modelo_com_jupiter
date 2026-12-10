@@ -1,0 +1,96 @@
+---
+title: "Contrato del almacén de la aplicación con objetos compartidos"
+format: html
+---
+
+## Objetivo
+
+El almacén de la aplicación evita copiar físicamente todo el histórico en cada
+publicación diaria. Los datos se guardan como objetos inmutables compartidos y
+cada versión contiene únicamente un manifiesto pequeño que referencia esos
+objetos.
+
+El contrato se identifica como `app_publication_store_v2`, pero la versión no
+forma parte de la ruta operativa. En S3 se conserva el prefijo definitivo
+`data/AD/app_operativa_rf/data`.
+
+## Estructura
+
+```text
+objects/sha256/<dos primeros caracteres>/<sha256>
+versions/<publication_id>/manifest.json
+current.json
+previous.json
+```
+
+Una misma secuencia de bytes tiene una sola clave física, aunque sea usada por
+varias versiones o rutas lógicas. `versions/` no contiene Parquet, RDS, GPKG ni
+copias completas de la publicación.
+
+## Manifiesto de versión
+
+Cada archivo lógico declara:
+
+- ruta lógica dentro de la publicación;
+- clave del objeto compartido;
+- tamaño en bytes;
+- SHA-256;
+- cantidad de filas y huella del esquema para Parquet;
+- rol: detalle, serie, operacional, referencia o soporte.
+
+El manifiesto también fija el día operacional, la procedencia, la versión de
+clústeres y los días históricos disponibles. La aplicación abre un manifiesto
+una sola vez por sesión y no mezcla objetos de dos versiones.
+
+## Escritura y activación
+
+El escritor calcula el SHA-256 sin cargar archivos completos en memoria. Solo
+sube objetos cuya clave aún no existe, verifica cada objeto nuevo y escribe el
+manifiesto al final. Repetir el mismo `publication_id` y contenido devuelve
+`sin_cambios`, con cero objetos y cero bytes nuevos.
+
+La activación valida que estén presentes todos los objetos referenciados,
+conserva el puntero anterior y modifica `current.json` al final. En local se usa
+un bloqueo de escritor y un archivo intermedio; en S3 se requiere un único
+publicador porque el servicio no ofrece renombrado atómico.
+
+## Granularidad incremental
+
+El detalle histórico ya se particiona por día y modelo. La serie histórica COM
+se escribe por mes (`anio_mes`), de modo que los meses cerrados se reutilicen y
+una actualización ordinaria reescriba como máximo la partición mensual abierta.
+Las referencias y los productos operacionales también se reutilizan cuando sus
+bytes no cambian.
+
+Las versiones antiguas pueden conservar objetos diferentes mientras exista una
+necesidad explícita de rollback. La eliminación de objetos que ya no estén
+referenciados queda fuera del escritor diario y exige una tarea de retención
+separada, con inventario previo y confirmación.
+
+## Compatibilidad y migración
+
+Durante la transición, el lector reconoce tanto el puntero legacy como el
+contrato nuevo. El escritor operativo nuevo publica solamente el contrato de
+objetos compartidos.
+
+La publicación legacy activa debe convertirse sin recalcular features, scores,
+observados ni modelos. Antes de activarla se debe validar la paridad completa y
+conservar `almacen_versionado_legacy_v1` como respaldo. No se debe escribir ni
+borrar el prefijo S3 definitivo hasta completar el ensayo aislado y recibir
+confirmación explícita.
+
+## Validación implementada
+
+La prueba sintética `tests/test_publicacion_app_objetos_compartidos.R` cubre:
+
+- deduplicación por contenido, incluso entre dos rutas lógicas;
+- versiones que contienen solo `manifest.json`;
+- repetición idempotente;
+- reutilización entre dos versiones;
+- fallo antes de cambiar el puntero;
+- lectura fijada a una versión;
+- rollback;
+- paridad entre almacenamiento local y S3 simulado.
+
+La conversión y comparación exhaustiva de la publicación real continúan
+pendientes y no deben ejecutarse como parte de una prueba corta.

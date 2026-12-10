@@ -53,10 +53,13 @@ rf_pipeline_publication_id <- function(day, provenance) {
 rf_pipeline_publication_matches <- function(store, cache, provenance,
     id = NULL) {
   if (is.null(id) && !rf_store_has(store, "current.json")) return(FALSE)
-  if (!is.null(id) && !rf_store_has(store,
-      paste0("versions/", id, "/inventory.json"))) return(FALSE)
+  if (!is.null(id) &&
+      !rf_store_has(store, rf_app_shared_manifest_key(id)) &&
+      !rf_store_has(store, paste0("versions/", id, "/inventory.json"))) {
+    return(FALSE)
+  }
 
-  view <- rf_open_publication(store, cache, id)
+  view <- rf_open_app_publication(store, cache, id)
   manifest <- readRDS(file.path(view$root, "publicacion.rds"))
   if (is.null(manifest$provenance) ||
       length(setdiff(names(provenance), names(manifest$provenance)))) {
@@ -140,7 +143,7 @@ rf_pipeline_publish_app <- function(processed_store, publication_store, day,
   }
   if (rf_pipeline_publication_matches(publication_store,
       file.path(cache, "existente"), provenance, publication_id)) {
-    rf_activate_version(publication_store, publication_id,
+    rf_activate_shared_app_version(publication_store, publication_id,
       file.path(cache, "activar_existente"))
     return(list(status = "activada_existente", version_id = publication_id))
   }
@@ -150,8 +153,8 @@ rf_pipeline_publish_app <- function(processed_store, publication_store, day,
   on.exit(unlink(output, recursive = TRUE), add = TRUE)
   rf_build_active_app_publication(processed_store, day, output,
     file.path(cache, "construccion"))
-  rf_publish_version(output, publication_store, publication_id)
-  rf_activate_version(publication_store, publication_id,
+  rf_publish_shared_app_version(output, publication_store, publication_id)
+  rf_activate_shared_app_version(publication_store, publication_id,
     file.path(cache, "activacion"))
   list(status = "activada", version_id = publication_id)
 }

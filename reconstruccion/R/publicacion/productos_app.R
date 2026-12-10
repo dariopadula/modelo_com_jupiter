@@ -113,7 +113,12 @@ rf_build_app_products <- function(package, output) {
         format = "parquet", partitioning = "modelo_id", compression = "zstd")
     }
   }
-  arrow::write_dataset(series, file.path(output, "historico/serie_historica_com"), format = "parquet", compression = "zstd")
+  # Particionar por mes evita reescribir todo el historico cuando se agrega un
+  # dia. Los meses cerrados conservan exactamente los mismos objetos.
+  series[, anio_mes := format(dia_objetivo, "%Y-%m")]
+  arrow::write_dataset(series,
+    file.path(output, "historico/serie_historica_com"),
+    format = "parquet", partitioning = "anio_mes", compression = "zstd")
   arrow::write_dataset(master, file.path(output, "referencia/maestro_clusters"), format = "parquet", compression = "zstd")
   if (!file.copy(package$shape_path, file.path(output, "referencia/barrios_mvd_23_pg.gpkg"), overwrite = FALSE)) {
     stop("No se pudo copiar la referencia de barrios")

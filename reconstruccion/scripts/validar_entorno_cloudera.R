@@ -45,7 +45,7 @@ if (!identical(config$values[["RF_ENVIRONMENT"]], "cloudera") ||
   stop("Los selectores activos no corresponden a Cloudera/S3")
 }
 
-required_packages <- c("arrow", "data.table", "dplyr", "jsonlite", "digest",
+required_packages <- c("arrow", "data.table", "dplyr", "jsonlite", "digest", "openssl",
   "lubridate", "sf", "zoo", "shiny", "bslib", "leaflet", "DT", "plotly",
   "reticulate", "tidyselect")
 missing_packages <- required_packages[!vapply(required_packages,

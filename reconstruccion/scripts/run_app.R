@@ -2,8 +2,20 @@
 # Entrada: RF_APP_PUBLICATION, RF_APP_STORE, APP_DATA_SOURCE y APP_PORT en entorno.
 # Salida: servidor Shiny en primer plano; Ctrl+C lo detiene.
 arguments <- commandArgs(trailingOnly = FALSE)
-script_path <- sub("^--file=", "", grep("^--file=", arguments, value = TRUE)[[1L]])
-root <- normalizePath(file.path(dirname(script_path), ".."), winslash = "/", mustWork = TRUE)
+file_argument <- grep("^--file=", arguments, value = TRUE)
+if (length(file_argument)) {
+  script_path <- sub("^--file=", "", file_argument[[1L]])
+  root <- file.path(dirname(script_path), "..")
+} else if (file.exists("reconstruccion/R/configuracion/runtime_r07.R")) {
+  # CML Application evalua el script desde la raiz del proyecto con source().
+  root <- "reconstruccion"
+} else if (file.exists("R/configuracion/runtime_r07.R")) {
+  # Ejecucion manual desde la raiz de reconstruccion.
+  root <- "."
+} else {
+  stop("No se pudo localizar la raiz de reconstruccion")
+}
+root <- normalizePath(root, winslash = "/", mustWork = TRUE)
 
 source(file.path(root, "R/configuracion/runtime_r07.R"), encoding = "UTF-8")
 rf_init_r07()

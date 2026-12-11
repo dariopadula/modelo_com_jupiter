@@ -366,3 +366,62 @@ Pendiente antes de activar o escribir S3:
 
 No se ejecuto la conversion de 216,43 MiB, no se modifico el almacen legacy y
 no se escribio ni borro ningun objeto S3.
+
+## Avance 2026-12-10 - Conversion Y Activacion S3
+
+La publicacion activa se convirtio en Cloudera sin recalcular datos:
+
+- origen: `app_observados_20261006_5fb7f03614ea`;
+- objetos fisicos: 1.298;
+- bytes nuevos: 226.940.406;
+- manifiesto: 629.939 bytes;
+- estructura: `objects/sha256/`, un unico `versions/<id>/manifest.json` y
+  puntero `current.json`;
+- manifiesto SHA-256:
+  `e53ffb53b0fddb1681526930b8985729cdb7eff8daafdab6486ec58dd2b5b554`.
+
+Se verifico que las 1.298 claves referenciadas coinciden exactamente con los
+objetos S3. La publicacion se activo en el prefijo definitivo y el lector app
+confirmo `publication_id`, dia operacional `2026-10-08` y backend
+`cloudera_s3`.
+
+La prueba sintetica de objetos compartidos y la prueba liviana del pipeline
+volvieron a pasar localmente. El parseo de pipeline y app tambien paso. La
+regresion legacy `test_app_r08.R` no puede ejecutarse porque el fixture local
+fue eliminado para liberar disco.
+
+El primer intento de Shiny revelo que `app/R/datos_fuente.R` se evaluaba antes
+que `app.R`. El commit `4961c16` deja la inicializacion S3 diferida y restaura
+la carga explicita requerida por `scripts/run_app.R`. Tambien corrige una
+comparacion demasiado estricta de fechas al extender bloques historicos. Estos
+ultimos cambios fueron revisados estaticamente y falta confirmarlos en
+Cloudera; no se ejecutaron pruebas adicionales por indicacion del usuario.
+
+T043 continua en proceso hasta comprobar:
+
+1. arranque y navegacion basica de Shiny desde S3;
+2. segunda publicacion con reutilizacion de objetos y crecimiento acotado;
+3. repeticion idempotente;
+4. rollback a una version previa.
+
+No eliminar el almacen legacy ni objetos S3 al retomar.
+
+## Avance 2026-12-11 - App Confirmada En CML
+
+La Application `app-operativa-com-zl` quedo operativa y leyendo la publicacion
+compartida desde S3. Se resolvieron el orden de carga Shiny, la deteccion de la
+raiz cuando CML evalua el script con `source()` y la biblioteca R compartida.
+
+Configuracion confirmada:
+
+- script: `reconstruccion/scripts/run_app.R`;
+- publicacion: `app_observados_20261006_5fb7f03614ea`;
+- backend: `cloudera_s3`;
+- dia operativo: `2026-10-08`;
+- biblioteca: `/home/cdsw/reconstruccion/rlib`;
+- compatibilidad CML: `dplyr 1.1.4` con `rlang 1.1.6`.
+
+El criterio de arranque y lectura Shiny desde S3 queda cumplido. T043 continua
+en proceso solamente hasta comprobar una segunda publicacion incremental, su
+repeticion idempotente y el rollback a una version previa. No borrar el legacy
+ni aplicar limpieza de objetos antes de esas pruebas.

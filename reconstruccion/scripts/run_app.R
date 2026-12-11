@@ -20,6 +20,16 @@ root <- normalizePath(root, winslash = "/", mustWork = TRUE)
 source(file.path(root, "R/configuracion/runtime_r07.R"), encoding = "UTF-8")
 rf_init_r07()
 
+configured_library <- Sys.getenv("RF_R_LIBRARY", unset = "")
+cat("CML_APP_R_VERSION=", R.version.string, "\n", sep = "")
+cat("CML_APP_WORKDIR=", getwd(), "\n", sep = "")
+cat("CML_APP_HOME=", path.expand("~"), "\n", sep = "")
+cat("CML_APP_RF_R_LIBRARY=", configured_library, "\n", sep = "")
+cat("CML_APP_LIBRARY_EXISTS=",
+  nzchar(configured_library) && dir.exists(configured_library), "\n", sep = "")
+cat("CML_APP_LIB_PATHS=", paste(.libPaths(), collapse = " | "), "\n",
+  sep = "")
+
 required_packages <- c("shiny", "bslib", "leaflet", "DT", "plotly", "sf", "arrow", "data.table", "dplyr", "jsonlite")
 missing_packages <- required_packages[!vapply(required_packages, requireNamespace, logical(1), quietly = TRUE)]
 if (length(missing_packages)) {

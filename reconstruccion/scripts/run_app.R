@@ -33,6 +33,13 @@ cat("CML_APP_LIB_PATHS=", paste(.libPaths(), collapse = " | "), "\n",
 required_packages <- c("shiny", "bslib", "leaflet", "DT", "plotly", "sf", "arrow", "data.table", "dplyr", "jsonlite")
 missing_packages <- required_packages[!vapply(required_packages, requireNamespace, logical(1), quietly = TRUE)]
 if (length(missing_packages)) {
+  for (package in missing_packages) {
+    detail <- tryCatch({
+      loadNamespace(package)
+      "sin detalle"
+    }, error = function(error) conditionMessage(error))
+    cat("CML_APP_PACKAGE_ERROR ", package, ": ", detail, "\n", sep = "")
+  }
   stop("Faltan paquetes instalados: ", paste(missing_packages, collapse = ", "))
 }
 

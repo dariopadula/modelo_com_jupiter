@@ -233,8 +233,14 @@ rf_extend_app_publication <- function(seed, scores_path, series, master,
     dplyr::distinct(dataset, dia_objetivo)
   )$dia_objetivo))
   seed_days <- sort(as.Date(unlist(seed_manifest$dates)))
+  expected_days <- if (length(new_days)) {
+    seq(min(new_days), max(new_days), by = "day")
+  } else {
+    as.Date(character())
+  }
   if (!length(new_days) || min(new_days) != max(seed_days) + 1L ||
-      !identical(new_days, seq(min(new_days), max(new_days), by = "day"))) {
+      length(new_days) != length(expected_days) ||
+      any(new_days != expected_days)) {
     stop("El bloque historico no continua la semilla sin huecos")
   }
   rf_validate_app_score_block(scores_path, new_days, master)

@@ -1,16 +1,16 @@
 # Fija el puntero local/S3 despues de que app.R cargue el modulo de acceso.
 # Shiny evalua automaticamente app/R antes de app.R, por lo que este archivo no
 # debe abrir datos durante su propia carga.
-inicializar_fuente_app <- function(root) {
+inicializar_fuente_app <- function(root, envir = parent.frame()) {
   context <- rf_app_context(rf_config(root),
     publication = Sys.getenv("RF_APP_PUBLICATION", ""),
     store_root = Sys.getenv("RF_APP_STORE", ""))
   if (!identical(context$manifest$status, "ready")) {
     stop("La publicacion seleccionada no esta validada")
   }
-  .GlobalEnv$.rf_app_context <- context
-  .GlobalEnv$.rf_publication_root <- context$root
-  .GlobalEnv$.rf_publication <- context$manifest
+  assign(".rf_app_context", context, envir = envir)
+  assign(".rf_publication_root", context$root, envir = envir)
+  assign(".rf_publication", context$manifest, envir = envir)
   invisible(context)
 }
 

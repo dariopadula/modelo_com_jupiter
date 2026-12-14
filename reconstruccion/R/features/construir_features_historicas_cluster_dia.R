@@ -122,8 +122,11 @@ construir_features_historicas_incrementales <- function(base_previa, base_nueva,
   contexto_dias <- max(as.integer(ventanas_dias)) + as.integer(rezago_reclamos_dias)
   contexto_desde <- desde - contexto_dias
   if (!is.null(estado_previo)) {
-    if (!identical(as.Date(estado_previo$processed_through), as.Date(desde - 1L)) ||
-        !identical(as.Date(estado_previo$contexto_desde), as.Date(contexto_desde))) {
+    mismo_corte <- isTRUE(as.Date(estado_previo$processed_through) ==
+      as.Date(desde - 1L))
+    mismo_contexto <- isTRUE(as.Date(estado_previo$contexto_desde) ==
+      as.Date(contexto_desde))
+    if (!mismo_corte || !mismo_contexto) {
       stop("Estado previo de features incompatible con el bloque")
     }
   }

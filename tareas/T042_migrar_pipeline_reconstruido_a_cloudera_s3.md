@@ -315,3 +315,21 @@ Punto de retoma:
 3. cargar y validar ingesta y procesado en sus prefijos definitivos;
 4. ejecutar una actualizacion incremental real;
 5. repetirla para comprobar idempotencia y luego validar rollback.
+
+## Avance 2026-12-14 - Primera Corrida Remota Y Ajuste De Fechas
+
+La ingesta `incremento_diciembre_2026_v1` se preparo y valido con cierre
+2026-12-12, meses objetivo 202610-202612 y 90 dias de contexto. El almacen
+procesado migrado quedo activo y coherente en S3.
+
+La primera corrida remota hasta 2026-12-14 se detuvo antes de actualizar
+derivados y la app porque el checkpoint conservaba fechas `Date` sobre
+`double`, mientras que el bloque nuevo usaba `IDate` sobre `integer`. Los
+valores eran iguales, pero una comparacion con `identical()` los rechazaba.
+Se reemplazo esa comparacion por igualdad de fecha y se agrego una regresion
+que cubre ambas representaciones. La prueba incremental local finalizo OK.
+
+Antes de repetir la corrida, publicar el commit del ajuste y hacer pull en
+Cloudera. La entrega y los crudos nuevos ya quedaron activos; archivo y
+reconciliacion son idempotentes, por lo que no se deben volver a cargar datos
+ni modificar punteros manualmente.

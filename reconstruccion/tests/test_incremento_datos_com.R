@@ -46,6 +46,21 @@ if (!same_table(full_features[dia > split_day], incremental_features,
 stopifnot(same_table(full_features[dia > split_day], incremental_features,
   c("dia", "cluster_id")))
 
+# Un checkpoint serializado puede conservar Date sobre double, mientras que
+# IDate usa integer. La continuidad depende del valor de fecha, no del tipo de
+# almacenamiento interno.
+state <- construir_estado_features_incrementales(
+  synthetic[dia <= split_day], split_day)
+state$processed_through <- structure(as.numeric(state$processed_through),
+  class = "Date")
+state$contexto_desde <- structure(as.numeric(state$contexto_desde),
+  class = "Date")
+incremental_from_state <- construir_features_historicas_incrementales(
+  state$base_contexto, synthetic[dia > split_day],
+  rezago_reclamos_dias = 2L, estado_previo = state)
+stopifnot(same_table(full_features[dia > split_day], incremental_from_state,
+  c("dia", "cluster_id")))
+
 # El recorrido crudo dividido conserva exactamente la salida continua.
 fixture <- rf_fixture_com()
 reclamo_segundo_dia <- fixture$raw_com[1L, ]

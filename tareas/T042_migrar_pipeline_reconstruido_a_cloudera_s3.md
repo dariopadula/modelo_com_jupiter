@@ -369,3 +369,9 @@ Se corrigio ademas la validacion del snapshot de scoring observada solo en
 Cloudera: fechas `Date` con el mismo valor podian diferir internamente entre
 `integer` y `double`. El contrato ahora compara valores de fecha y la regresion
 multiplataforma finalizo OK junto con el ejecutor COM.
+
+La primera corrida del scoring compacto detecto clusters historicos presentes
+en el estado anterior pero sin filas en el bloque reciente. Ese caso corresponde
+a clusters retirados o inactivos: ahora se conservan en el estado como inactivos
+sin bloquear la puntuacion del universo vigente. La regresion especifica y el
+ejecutor COM finalizaron OK.

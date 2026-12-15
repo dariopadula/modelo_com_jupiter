@@ -46,9 +46,6 @@ rf_run_com_incremental <- function(features, model, state, predictions = NULL, m
   state_closed_days <- unique(data.table::as.IDate(state$fecha_reclamos_cerrada_hasta))
   if (length(state_days) != 1L || is.na(state_days) || length(state_closed_days) != 1L || is.na(state_closed_days) ||
       state_closed_days > state_days || anyDuplicated(state$cluster_id)) stop("Estado inicial COM inconsistente")
-  if (any(!(state$cluster_id %in% unique(daily$cluster_id)))) {
-    stop("El estado contiene clusters ausentes de las features")
-  }
   if (data.table::as.IDate(marks$com_complete_through) < state_closed_days) {
     stop("El cierre COM declarado retrocede respecto del estado persistido")
   }

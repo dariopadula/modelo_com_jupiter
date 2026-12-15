@@ -59,6 +59,19 @@ full_state_check <- rf_build_com_state(features_january,
   days[[5L]], days[[3L]])
 stopifnot(isTRUE(all.equal(incremental_state_check, full_state_check,
   check.attributes = FALSE, tolerance = 0)))
+
+# Un cluster historico sin filas en el bloque reciente se conserva inactivo y
+# no debe impedir el avance del resto del universo.
+retired <- data.table::copy(initial_state_check[1L])
+retired[, cluster_id := "Z"]
+state_with_retired <- data.table::rbindlist(list(initial_state_check, retired))
+retired_update <- rf_update_com_state(state_with_retired,
+  features_january[dia >= days[[2L]]], days[[5L]], days[[3L]])
+stopifnot(
+  "Z" %in% retired_update$cluster_id,
+  identical(retired_update[cluster_id == "Z"]$cluster_activo_fecha_estado,
+    FALSE)
+)
 records <- list(
   rf_processed_stage_partition(features_january, "features", "202601", staging),
   rf_processed_stage_partition(features_february, "features", "202602", staging)
@@ -132,6 +145,18 @@ score_prepared <- rf_score_com(
   derived_model, days[[5L]], 2L, precomputed = TRUE)
 stopifnot(isTRUE(all.equal(score_full$pred_prob, score_prepared$pred_prob,
   tolerance = 0)))
+
+retired_marks <- list(
+  levante_available_through = as.POSIXct(paste(days[[5L]], "02:00:00"),
+    tz = "America/Montevideo"),
+  com_complete_through = days[[3L]],
+  timezone = "America/Montevideo",
+  cutoff_policy = "01:00_America/Montevideo_y_COM_D-2"
+)
+retired_run <- rf_run_com_incremental(
+  features_january[dia >= days[[2L]]], bundle, state_with_retired,
+  marks = retired_marks, through_day = days[[5L]])
+stopifnot("Z" %in% retired_run$state$cluster_id)
 saveRDS(bundle, bundle_path)
 descriptor <- list(
   contract_version = "rf_model_v1", model_id = "com_reclamo",

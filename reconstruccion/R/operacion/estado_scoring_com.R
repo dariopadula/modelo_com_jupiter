@@ -70,10 +70,13 @@ rf_validate_com_scoring_snapshot <- function(snapshot) {
   state <- data.table::as.data.table(snapshot$state)
   rf_fields(state, c("cluster_id", "fecha_estado",
     "fecha_reclamos_cerrada_hasta", "version_cluster"), "Estado scoring COM")
+  state_days <- unique(as.Date(state$fecha_estado))
+  closed_days <- unique(as.Date(state$fecha_reclamos_cerrada_hasta))
   if (!nrow(state) || anyDuplicated(state$cluster_id) ||
-      !identical(unique(as.Date(state$fecha_estado)), as.Date(snapshot$state_day)) ||
-      !identical(unique(as.Date(state$fecha_reclamos_cerrada_hasta)),
-        as.Date(snapshot$state_closed_through)) ||
+      length(state_days) != 1L ||
+      !isTRUE(state_days == as.Date(snapshot$state_day)) ||
+      length(closed_days) != 1L ||
+      !isTRUE(closed_days == as.Date(snapshot$state_closed_through)) ||
       any(state$version_cluster != snapshot$cluster_version)) {
     stop("Estado scoring COM incoherente")
   }

@@ -364,3 +364,8 @@ lectura limitada desde el cierre anterior y puntuacion sobre las features
 historicas ya preparadas. La equivalencia contra la reconstruccion completa y
 las probabilidades del adaptador anterior se verificaron con tolerancia cero.
 Tambien finalizaron OK las pruebas de estado, ejecutor y pipeline liviano.
+
+Se corrigio ademas la validacion del snapshot de scoring observada solo en
+Cloudera: fechas `Date` con el mismo valor podian diferir internamente entre
+`integer` y `double`. El contrato ahora compara valores de fecha y la regresion
+multiplataforma finalizo OK junto con el ejecutor COM.

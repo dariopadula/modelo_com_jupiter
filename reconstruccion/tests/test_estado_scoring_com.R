@@ -30,6 +30,18 @@ stopifnot(rf_validate_com_scoring_snapshot(snapshot), nrow(snapshot$state) == 2L
   snapshot$state_day == days[[3L]], snapshot$state_closed_through == days[[1L]],
   !nrow(snapshot$predictions), !nrow(snapshot$controls))
 
+# Date puede conservar integer o double segun Arrow/plataforma; el contrato
+# compara el dia, no el tipo de almacenamiento interno.
+mixed_dates <- snapshot
+mixed_dates$state_day <- structure(as.numeric(snapshot$state_day), class = "Date")
+mixed_dates$state_closed_through <- structure(
+  as.numeric(snapshot$state_closed_through), class = "Date")
+mixed_dates$state$fecha_estado <- structure(
+  as.integer(snapshot$state$fecha_estado), class = "Date")
+mixed_dates$state$fecha_reclamos_cerrada_hasta <- structure(
+  as.integer(snapshot$state$fecha_reclamos_cerrada_hasta), class = "Date")
+stopifnot(rf_validate_com_scoring_snapshot(mixed_dates))
+
 stopifnot(inherits(try(rf_initialize_com_scoring_state(features, days[[3L]],
   days[[1L]] - 1L, "procesado_v1", model), silent = TRUE), "try-error"))
 bad <- snapshot

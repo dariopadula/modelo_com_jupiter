@@ -144,7 +144,8 @@ rf_run_com_incremental <- function(features, model, state, predictions = NULL, m
     } else {
       universe_n
     }
-    scored <- rf_score_com(daily[dia <= target_day], model, as.Date(target_day), scoring_universe)
+    scored <- rf_score_com(daily[dia == target_day], model,
+      as.Date(target_day), scoring_universe, precomputed = TRUE)
     scored$timestamp_ejecucion <- Sys.time()
     new_predictions[[length(new_predictions) + 1L]] <- data.table::as.data.table(scored)
     safe_through <- target_day
@@ -181,11 +182,8 @@ rf_run_com_incremental <- function(features, model, state, predictions = NULL, m
   if (state_closed_through < min(daily$dia)) {
     state_closed_through <- min(daily$dia)
   }
-  updated_state <- if (safe_through == start_day) {
-    state
-  } else {
-    rf_build_com_state(daily[dia <= safe_through], safe_through, min(state_closed_through, safe_through))
-  }
+  updated_state <- rf_update_com_state(state, daily,
+    safe_through, min(state_closed_through, safe_through))
   list(predictions = all_predictions, state = updated_state,
     controls = data.table::rbindlist(controls, fill = TRUE), state_day = as.Date(safe_through),
     state_closed_through = as.Date(unique(updated_state$fecha_reclamos_cerrada_hasta)))

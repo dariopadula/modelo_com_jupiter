@@ -5,7 +5,8 @@
 
 # Aplica el bundle COM fijo y ordena el bloque preparado.  Entradas: historia, bundle,
 # dia y universo. Salida: scores, ranking y flags top.
-rf_score_com <- function(history, model, day, universe_n) {
+rf_score_com <- function(history, model, day, universe_n,
+    precomputed = FALSE) {
   stopifnot(is.data.frame(history), length(day) == 1L, !is.na(day))
   history <- as.data.frame(history)
   if (model$rezago_reclamos_dias != 2L)
@@ -14,8 +15,19 @@ rf_score_com <- function(history, model, day, universe_n) {
     stop("Version espacial incompatible")
   if (anyDuplicated(history[c("cluster_id", "dia")]))
     stop("Historia duplicada")
-  prepared <- agregar_features_logistico_reducido(aplicar_rezago_historia_reclamos(data.table::as.data.table(history),
-    model$rezago_reclamos_dias))
+  prepared <- if (isTRUE(precomputed)) {
+    prepared <- data.table::as.data.table(history)
+    derived <- c("historia_observada_7_29", "historia_observada_30_89",
+      "historia_observada_90_179", "historia_observada_180_mas",
+      "dias_desde_ultimo_reclamo_o_inicio_trunc_90")
+    if (any(model$features_modelo %in% derived)) {
+      prepared <- agregar_features_logistico_reducido(prepared)
+    }
+    prepared
+  } else {
+    agregar_features_logistico_reducido(aplicar_rezago_historia_reclamos(
+      data.table::as.data.table(history), model$rezago_reclamos_dias))
+  }
   scored <- prepared[dia == data.table::as.IDate(day)]
   if (!nrow(scored))
     stop("Sin features para el dia")

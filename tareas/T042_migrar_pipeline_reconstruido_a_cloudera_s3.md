@@ -356,3 +356,11 @@ persistirla. Se libero esa referencia y se agrego recoleccion explicita entre
 derivados, scoring COM, ZL y agregado. La prueba liviana del pipeline finalizo
 OK. El proximo reintento debe reutilizar los derivados ya activos y continuar
 desde scoring.
+
+El siguiente reintento confirmo que el pico restante estaba dentro de scoring
+COM: el lector materializaba todas las particiones historicas para reconstruir
+un estado que ya estaba persistido. Se implemento avance compacto del estado,
+lectura limitada desde el cierre anterior y puntuacion sobre las features
+historicas ya preparadas. La equivalencia contra la reconstruccion completa y
+las probabilidades del adaptador anterior se verificaron con tolerancia cero.
+Tambien finalizaron OK las pruebas de estado, ejecutor y pipeline liviano.

@@ -48,6 +48,17 @@ features_february <- data.table::data.table(
   version_cluster = "v1", dias_historia_observada_cluster = 31L,
   columna_no_requerida = "futura"
 )
+
+# El avance compacto del estado debe coincidir con reconstruir el mismo corte
+# desde la historia completa.
+initial_state_check <- rf_build_com_state(
+  features_january[dia <= days[[3L]]], days[[3L]], days[[1L]])
+incremental_state_check <- rf_update_com_state(initial_state_check,
+  features_january[dia >= days[[2L]]], days[[5L]], days[[3L]])
+full_state_check <- rf_build_com_state(features_january,
+  days[[5L]], days[[3L]])
+stopifnot(isTRUE(all.equal(incremental_state_check, full_state_check,
+  check.attributes = FALSE, tolerance = 0)))
 records <- list(
   rf_processed_stage_partition(features_january, "features", "202601", staging),
   rf_processed_stage_partition(features_february, "features", "202602", staging)
@@ -102,6 +113,25 @@ bundle <- list(
   coeficientes_prediccion = c(intercept = 0,
     n_contenedores_activos = 0.1)
 )
+
+# Puntuar una fila con features historicas ya preparadas conserva el resultado
+# del adaptador que recalcula la historia completa.
+derived_feature <- "dias_desde_ultimo_reclamo_o_inicio_trunc_90"
+derived_model <- bundle
+derived_model$features_modelo <- derived_feature
+derived_model$prep <- stats::setNames(list(list(
+  mediana = 0, media = 0, desvio = 1, agregar_na = FALSE
+)), derived_feature)
+derived_model$coeficientes_prediccion <- c(intercept = 0, derived = 0.1)
+names(derived_model$coeficientes_prediccion)[[2L]] <- derived_feature
+prepared_history <- aplicar_rezago_historia_reclamos(
+  data.table::copy(features_january), 2L)
+score_full <- rf_score_com(features_january, derived_model, days[[5L]], 2L)
+score_prepared <- rf_score_com(
+  prepared_history[dia == data.table::as.IDate(days[[5L]])],
+  derived_model, days[[5L]], 2L, precomputed = TRUE)
+stopifnot(isTRUE(all.equal(score_full$pred_prob, score_prepared$pred_prob,
+  tolerance = 0)))
 saveRDS(bundle, bundle_path)
 descriptor <- list(
   contract_version = "rf_model_v1", model_id = "com_reclamo",

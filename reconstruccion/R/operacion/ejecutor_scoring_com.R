@@ -3,32 +3,37 @@
 
 rf_com_runtime_derived_features <- function() {
   c(
-    "n_reclamos_lag1", "sin_reclamo_previo_observado",
-    "dias_desde_ultimo_reclamo", "dias_desde_ultimo_reclamo_o_inicio",
     "historia_observada_7_29", "historia_observada_30_89",
     "historia_observada_90_179", "historia_observada_180_mas",
-    "dias_desde_ultimo_reclamo_o_inicio_trunc_90",
-    "n_reclamos_sum_7d", "n_reclamos_sum_30d"
+    "dias_desde_ultimo_reclamo_o_inicio_trunc_90"
   )
 }
 
 rf_com_incremental_feature_columns <- function(model) {
+  derived <- rf_com_runtime_derived_features()
   required_model_columns <- setdiff(
     as.character(model$features_modelo),
-    rf_com_runtime_derived_features()
+    derived
   )
+  derived_inputs <- if (any(as.character(model$features_modelo) %in% derived)) {
+    c("dias_desde_ultimo_reclamo_o_inicio")
+  } else character()
   unique(c(
     "cluster_id", "dia", "n_reclamos", "tuvo_reclamo",
     "n_contenedores_activos", "version_cluster",
-    "dias_historia_observada_cluster", required_model_columns
+    "dias_historia_observada_cluster", derived_inputs,
+    required_model_columns
   ))
 }
 
 rf_read_com_incremental_features <- function(store, processed, through_day,
-    model, cache) {
+    model, cache, from_day = NULL) {
+  if (!is.null(from_day)) from_day <- as.Date(from_day)
   day <- as.Date(through_day)
-  if (length(day) != 1L || is.na(day)) {
-    stop("Scoring COM requiere un dia final explicito")
+  if (length(day) != 1L || is.na(day) ||
+      (!is.null(from_day) && (length(from_day) != 1L || is.na(from_day) ||
+        from_day > day))) {
+    stop("Scoring COM requiere un rango explicito")
   }
   rf_fields(processed$manifest, c("version_id", "processed_through",
     "partitions"), "Derivados para scoring")
@@ -36,10 +41,12 @@ rf_read_com_incremental_features <- function(store, processed, through_day,
     stop("Dia final posterior a los derivados activos")
   }
 
+  first_month <- if (is.null(from_day)) NULL else format(from_day, "%Y%m")
   target_month <- format(day, "%Y%m")
   records <- rf_processed_records(processed$manifest$partitions)
   records <- Filter(function(record) {
     identical(as.character(record$table), "features") &&
+      (is.null(first_month) || as.character(record$anio_mes) >= first_month) &&
       as.character(record$anio_mes) <= target_month
   }, records)
   if (!length(records)) {
@@ -61,7 +68,12 @@ rf_read_com_incremental_features <- function(store, processed, through_day,
     data <- data.table::as.data.table(arrow::read_parquet(path,
       col_select = tidyselect::all_of(columns)))
     data[, dia := data.table::as.IDate(dia)]
-    data[dia <= data.table::as.IDate(day)]
+    if (is.null(from_day)) {
+      data[dia <= data.table::as.IDate(day)]
+    } else {
+      data[dia >= data.table::as.IDate(from_day) &
+        dia <= data.table::as.IDate(day)]
+    }
   })
   features <- data.table::rbindlist(parts, use.names = TRUE, fill = FALSE)
   if (!nrow(features[dia == data.table::as.IDate(day)])) {
@@ -145,8 +157,10 @@ rf_run_active_com_scoring <- function(store, cache, through_day) {
       state_day = as.Date(previous$state_day)))
   }
 
-  features <- rf_read_com_incremental_features(store, processed, day,
-    active_model$bundle, file.path(cache, "features"))
+  feature_from <- as.Date(previous$state_closed_through) + 1L
+  features <- rf_read_com_incremental_features(store, processed,
+    day, active_model$bundle, file.path(cache, "features"),
+    from_day = feature_from)
   result <- rf_run_com_incremental(
     features = features,
     model = active_model$bundle,

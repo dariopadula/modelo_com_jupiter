@@ -23,6 +23,23 @@ rf_processed_hash <- function(data) {
     algo = "sha256", serialize = TRUE)
 }
 
+rf_processed_equivalent <- function(before, after) {
+  before <- data.table::as.data.table(before)
+  after <- data.table::as.data.table(after)
+  if (!identical(names(before), names(after)) || nrow(before) != nrow(after)) {
+    return(FALSE)
+  }
+  normalize <- function(value) {
+    if (inherits(value, c("POSIXct", "Date"))) return(as.numeric(value))
+    if (is.factor(value)) return(as.character(value))
+    unname(value)
+  }
+  all(vapply(names(before), function(column) {
+    isTRUE(all.equal(normalize(before[[column]]), normalize(after[[column]]),
+      check.attributes = FALSE, tolerance = 0))
+  }, logical(1L)))
+}
+
 rf_processed_current <- function(store) {
   if (!rf_store_has(store, "derivados/current.json")) return(NULL)
   pointer <- rf_store_json(store, "derivados/current.json")
@@ -55,10 +72,10 @@ rf_processed_stage_partition <- function(data, table, month, staging) {
   dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
   arrow::write_parquet(data, path, compression = "snappy")
   reread <- data.table::as.data.table(arrow::read_parquet(path))
-  logical_hash <- rf_processed_hash(data)
-  if (!identical(logical_hash, rf_processed_hash(reread))) {
+  if (!rf_processed_equivalent(data, reread)) {
     stop("Relectura Parquet no equivalente: ", table, "/", month)
   }
+  logical_hash <- rf_processed_hash(reread)
   md5 <- unname(tools::md5sum(path))
   list(table = table, anio_mes = as.character(month),
     object_key = paste("derivados", "partitions", table,

@@ -341,3 +341,10 @@ para filtrar `anio_mes` con Arrow antes de materializar COM y levantes. El
 pipeline solicita solo los meses del bloque y los 90 dias de contexto. Las
 pruebas acotadas R04 e incremental finalizaron OK; falta validar el consumo en
 la corrida remota.
+
+La corrida filtrada ya no derribo la Session y avanzo hasta persistir
+derivados. Se detuvo porque la verificacion Parquet comparaba representaciones
+internas en vez de equivalencia de valores para `assignments/202610`. La
+relectura ahora se valida semanticamente y se usa como representacion canonica
+para el hash. Las pruebas de bootstrap y ejecucion de scoring COM finalizaron
+OK; falta repetir la corrida remota.

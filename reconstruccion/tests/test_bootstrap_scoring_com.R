@@ -7,6 +7,10 @@ source(file.path(root, "R/configuracion/runtime_r07.R"))
 rf_init_r07()
 source(file.path(root, "R/acceso/cargar_acceso.R"))
 rf_load_access(root)
+
+stopifnot(rf_processed_equivalent(
+  data.table::data.table(dia = structure(20734, class = "Date"), valor = 1L),
+  data.table::data.table(dia = structure(20734L, class = "Date"), valor = 1)))
 source(file.path(root, "R/registro/contratos.R"))
 source(file.path(root, "R/registro/modelo_activo.R"))
 source(file.path(root, "R/operacion/contrato_scoring_com.R"))

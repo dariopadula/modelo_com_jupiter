@@ -209,12 +209,19 @@ rf_run_operational_pipeline <- function(config, through_day,
       file.path(cache, "observados_zl"))
     rf_zl_observations_current(stores$processed)
   }
+  # La tabla de observaciones del bloque ya quedo persistida. No conservarla
+  # durante scoring, porque en runtimes acotados duplica el pico de memoria.
+  processed$observations_zl <- NULL
+  invisible(gc())
   scoring_com <- rf_run_active_com_scoring(stores$processed,
     file.path(cache, "scoring_com"), day)
+  invisible(gc())
   scoring_zl <- rf_run_active_zl_scoring(stores$processed,
     file.path(cache, "scoring_zl"), day)
+  invisible(gc())
   scoring_aggregate <- rf_run_active_aggregate_scoring(stores$processed,
     file.path(cache, "scoring_agregado"), day)
+  invisible(gc())
   publication <- rf_pipeline_publish_app(stores$processed,
     stores$publication, day, file.path(cache, "publicacion"))
 

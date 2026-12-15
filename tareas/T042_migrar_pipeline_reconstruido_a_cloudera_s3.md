@@ -348,3 +348,11 @@ internas en vez de equivalencia de valores para `assignments/202610`. La
 relectura ahora se valida semanticamente y se usa como representacion canonica
 para el hash. Las pruebas de bootstrap y ejecucion de scoring COM finalizaron
 OK; falta repetir la corrida remota.
+
+El reintento activo `procesado_20261031_1385d11708d8` y luego alcanzo unos
+6,9 GB RSS antes de que CML terminara la Session durante las etapas posteriores.
+El orquestador retenia la tabla completa de observaciones del bloque despues de
+persistirla. Se libero esa referencia y se agrego recoleccion explicita entre
+derivados, scoring COM, ZL y agregado. La prueba liviana del pipeline finalizo
+OK. El proximo reintento debe reutilizar los derivados ya activos y continuar
+desde scoring.

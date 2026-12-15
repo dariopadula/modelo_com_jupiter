@@ -31,8 +31,10 @@ local({
   arrow::write_parquet(raw[1L, ], file.path(canonical, "part.parquet"))
 
   from_partition <- rf_read_raw_parquet(partitioned)
+  from_filtered <- rf_read_raw_parquet(partitioned, 202602L)
   from_canonical <- rf_read_raw_parquet(dirname(canonical))
   check(nrow(from_partition) == 2L && setequal(from_partition$anio_mes, raw$anio_mes))
+  check(nrow(from_filtered) == 1L && from_filtered$anio_mes[[1L]] == 202602)
   check(nrow(from_canonical) == 1L && from_canonical$anio_mes[[1L]] == 202601)
 })
 

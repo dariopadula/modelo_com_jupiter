@@ -70,7 +70,16 @@ rf_pipeline_publication_matches <- function(store, cache, provenance,
   }, logical(1)))
 }
 
-rf_pipeline_update_processed <- function(store, delivery, day, cache) {
+rf_pipeline_months <- function(from, through) {
+  from <- as.Date(from)
+  through <- as.Date(through)
+  if (is.na(from) || is.na(through) || from > through) stop("Rango mensual invalido")
+  as.integer(format(seq(as.Date(format(from, "%Y-%m-01")),
+    as.Date(format(through, "%Y-%m-01")), by = "month"), "%Y%m"))
+}
+
+rf_pipeline_update_processed <- function(store, delivery, day, cache,
+    context_days = 90L) {
   current <- rf_processed_current(store)
   if (is.null(current)) stop("El almacen de derivados requiere un bootstrap previo")
 
@@ -96,15 +105,20 @@ rf_pipeline_update_processed <- function(store, delivery, day, cache) {
     stop("La referencia pipeline no coincide con el checkpoint activo")
   }
 
+  incremental_from <- processed_through + 1L
+  com_months <- rf_pipeline_months(incremental_from, day)
+  levante_months <- rf_pipeline_months(incremental_from - context_days, day)
   inputs <- list(
-    raw_com = rf_read_raw_parquet(delivery$raw_com_path),
-    raw_levante = rf_read_raw_parquet(delivery$raw_levante_path),
+    raw_com = rf_read_raw_parquet(delivery$raw_com_path, com_months),
+    raw_levante = rf_read_raw_parquet(delivery$raw_levante_path,
+      levante_months),
     cluster_members_ref = reference$members,
-    from = processed_through + 1L,
+    from = incremental_from,
     through = day,
     target_clusters = unique(reference$members$cluster_id),
     pilot_prediction_day = FALSE,
     daily_cutoffs = TRUE,
+    levante_context_days = context_days,
     marks = list(
       source_id = delivery$delivery_id,
       timezone = "America/Montevideo",
@@ -184,7 +198,7 @@ rf_run_operational_pipeline <- function(config, through_day,
   raw <- rf_reconcile_raw_delivery(stores$processed,
     delivery$delivery_id, file.path(cache, "crudos"))
   processed <- rf_pipeline_update_processed(stores$processed,
-    delivery, day, file.path(cache, "derivados"))
+    delivery, day, file.path(cache, "derivados"), context_days)
   observations_zl <- if (is.null(processed$observations_zl)) {
     rf_zl_observations_current(stores$processed)
   } else {

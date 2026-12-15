@@ -333,3 +333,11 @@ Antes de repetir la corrida, publicar el commit del ajuste y hacer pull en
 Cloudera. La entrega y los crudos nuevos ya quedaron activos; archivo y
 reconciliacion son idempotentes, por lo que no se deben volver a cargar datos
 ni modificar punteros manualmente.
+
+La Session disponible tiene un limite cgroup de 7.932.891.136 bytes. El
+monitor mostro que R alcanzo unos 7,5 GB antes de que CML terminara el engine.
+Como no existe un perfil de 16 GB disponible, el lector operativo se ajusto
+para filtrar `anio_mes` con Arrow antes de materializar COM y levantes. El
+pipeline solicita solo los meses del bloque y los 90 dias de contexto. Las
+pruebas acotadas R04 e incremental finalizaron OK; falta validar el consumo en
+la corrida remota.

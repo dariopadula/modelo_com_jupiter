@@ -4,12 +4,16 @@
 # funciones/preparar_datos_com.R; migracion R04.
 
 # Lee un archivo o directorio Parquet con anio_mes embebido o particionado.
-rf_read_raw_parquet <- function(path) {
-  if (!dir.exists(path)) return(arrow::read_parquet(path))
-
+# Si se indican meses, Arrow filtra antes de materializar para limitar memoria.
+rf_read_raw_parquet <- function(path, months = NULL) {
   dataset <- arrow::open_dataset(path, partitioning = NULL)
   if (!"anio_mes" %in% names(dataset)) {
     dataset <- arrow::open_dataset(path, partitioning = "anio_mes")
+  }
+  if (!is.null(months)) {
+    months <- sort(unique(as.integer(months)))
+    if (!length(months) || anyNA(months)) stop("Meses crudos invalidos")
+    dataset <- dplyr::filter(dataset, .data$anio_mes %in% .env$months)
   }
   dplyr::collect(dataset)
 }

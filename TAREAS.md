@@ -31,6 +31,8 @@ en `tareas/`; abrir solo las fichas necesarias para el trabajo actual.
 
 ## Finalizadas
 
+- [T042 - Migrar pipeline reconstruido a Cloudera y S3](tareas/T042_migrar_pipeline_reconstruido_a_cloudera_s3.md) - prioridad alta. Migracion al proyecto CML existente, S3, corrida real hasta 2026-12-14, lectura app, idempotencia y rollback confirmados.
+- [T043 - Refactorizar publicacion app con objetos compartidos](tareas/T043_refactorizar_publicacion_app_objetos_compartidos.md) - prioridad alta. Objetos compartidos, publicaciones incrementales, idempotencia, rollback y restauracion final confirmados en S3.
 - [T031 - Publicar el proyecto y completar la replica en Cloudera](tareas/T031_publicar_proyecto_y_replicar_en_cloudera.md) - prioridad alta. Codigo publicado, datos cargados por fuera de Git, dependencias instaladas y app v2 operativa en Cloudera.
 - [T001 - Organizar memoria estable del proyecto](tareas/T001_organizar_memoria_estable_del_proyecto.md) - prioridad alta. Se organizo una memoria estable para retomar el proyecto sin depender del contexto conversacional.
 - [T004 - Base ampliada COM para analisis Zona Limpia](tareas/T004_base_ampliada_com_para_analisis_zona_limpia.md) - prioridad alta. Los datos COM incluyen incidentes que comienzan con `Zona limpia`.

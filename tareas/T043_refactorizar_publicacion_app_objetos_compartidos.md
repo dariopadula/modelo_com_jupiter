@@ -1,6 +1,6 @@
 # T043 - Refactorizar Publicacion App Con Objetos Compartidos
 
-Estado: en proceso
+Estado: finalizada
 Prioridad: alta
 Area: app / persistencia / versionado / local / S3
 Fecha de creacion: 2026-12-09
@@ -436,3 +436,14 @@ devolvio `publication_status=sin_cambios`.
 
 Queda pendiente unicamente ejecutar y restaurar el rollback real antes de
 finalizar T043. No eliminar aun la publicacion legacy ni objetos compartidos.
+
+## Cierre 2026-12-16
+
+El rollback real activo `app_20261130_94eccde57f65`, fue leido correctamente
+desde S3 y luego se restauro `app_20261214_36f1043ec53c`. La lectura final
+confirmo backend `cloudera_s3` y dia operacional 2026-12-14.
+
+T043 queda finalizada con conversion legacy, deduplicacion por objetos,
+segunda publicacion incremental, idempotencia, rollback y restauracion
+confirmados. El legacy permanece disponible; cualquier limpieza futura sera
+una decision separada.

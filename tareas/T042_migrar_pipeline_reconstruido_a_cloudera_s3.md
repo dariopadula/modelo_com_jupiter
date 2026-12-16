@@ -1,6 +1,6 @@
 # T042 - Migrar Pipeline Reconstruido A Cloudera Y S3
 
-Estado: en proceso
+Estado: finalizada
 Prioridad: alta
 Area: operacion / Cloudera / S3 / despliegue
 Fecha de creacion: 2026-12-09
@@ -396,3 +396,15 @@ Los bundles XGBoost fueron creados con `xgboost 1.7.11.1`; versiones 3.x no
 exportan `xgb.Booster.complete` y no son compatibles con estos RDS. El validador
 de entorno exige desde ahora la version exacta. Queda pendiente solamente la
 prueba de rollback acordada y el cierre documental final de T042.
+
+## Cierre 2026-12-16
+
+Se ejecuto rollback real de la app desde
+`app_20261214_36f1043ec53c` hacia `app_20261130_94eccde57f65`; el lector S3
+confirmo dia operacional 2026-11-30. Luego se reactivo explicitamente la
+version de diciembre y el lector confirmo nuevamente 2026-12-14.
+
+T042 queda finalizada: codigo por Git y sparse checkout, ingesta y estado
+procesado en S3, corrida real completa, lectura app, idempotencia y rollback
+quedaron verificados en el proyecto Cloudera existente. No se borraron objetos
+ni el respaldo legacy.

@@ -425,3 +425,14 @@ El criterio de arranque y lectura Shiny desde S3 queda cumplido. T043 continua
 en proceso solamente hasta comprobar una segunda publicacion incremental, su
 repeticion idempotente y el rollback a una version previa. No borrar el legacy
 ni aplicar limpieza de objetos antes de esas pruebas.
+
+## Avance 2026-12-16 - Segunda Publicacion E Idempotencia
+
+El pipeline operativo creo y activo publicaciones compartidas para 2026-10-31,
+2026-11-30 y 2026-12-14. La version final es
+`app_20261214_36f1043ec53c`; el lector S3 confirmo el dia operacional y la app
+no recalculo datos. La repeticion exacta del corte conservo la misma version y
+devolvio `publication_status=sin_cambios`.
+
+Queda pendiente unicamente ejecutar y restaurar el rollback real antes de
+finalizar T043. No eliminar aun la publicacion legacy ni objetos compartidos.

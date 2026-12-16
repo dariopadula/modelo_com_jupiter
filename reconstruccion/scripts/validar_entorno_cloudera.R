@@ -47,11 +47,14 @@ if (!identical(config$values[["RF_ENVIRONMENT"]], "cloudera") ||
 
 required_packages <- c("arrow", "data.table", "dplyr", "jsonlite", "digest", "openssl",
   "lubridate", "sf", "zoo", "shiny", "bslib", "leaflet", "DT", "plotly",
-  "reticulate", "tidyselect")
+  "reticulate", "tidyselect", "xgboost")
 missing_packages <- required_packages[!vapply(required_packages,
   requireNamespace, logical(1L), quietly = TRUE)]
 if (length(missing_packages)) {
   stop("Faltan paquetes R: ", paste(missing_packages, collapse = ", "))
+}
+if (!identical(as.character(utils::packageVersion("xgboost")), "1.7.11.1")) {
+  stop("Version xgboost incompatible: se requiere 1.7.11.1")
 }
 if (!requireNamespace("FNN", quietly = TRUE) &&
     !requireNamespace("nabor", quietly = TRUE)) {

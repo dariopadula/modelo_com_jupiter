@@ -375,3 +375,24 @@ en el estado anterior pero sin filas en el bloque reciente. Ese caso corresponde
 a clusters retirados o inactivos: ahora se conservan en el estado como inactivos
 sin bloquear la puntuacion del universo vigente. La regresion especifica y el
 ejecutor COM finalizaron OK.
+
+## Avance 2026-12-16 - Pipeline Remoto Completo E Idempotente
+
+La entrega `incremento_diciembre_2026_v1` completo el recorrido real en S3 por
+bloques hasta 2026-10-31, 2026-11-30 y 2026-12-14. El estado final activo es:
+
+- derivados: `procesado_20261214_93924819f085`;
+- scoring COM: `scoring_20261214_4acdbf2b9345`;
+- scoring ZL: `scoring_zl_20261214_d2edc0c0c5c4`;
+- scoring agregado: `scoring_aggregate_20261214_54ac45414651`;
+- app: `app_20261214_36f1043ec53c`.
+
+`validar_estado_pipeline.R` confirmo corte 2026-12-14 y cierre COM 2026-12-12.
+El lector de la app confirmo backend `cloudera_s3` y dia operacional 2026-12-14.
+La repeticion exacta conservo todas las versiones y devolvio
+`publication_status=sin_cambios`.
+
+Los bundles XGBoost fueron creados con `xgboost 1.7.11.1`; versiones 3.x no
+exportan `xgb.Booster.complete` y no son compatibles con estos RDS. El validador
+de entorno exige desde ahora la version exacta. Queda pendiente solamente la
+prueba de rollback acordada y el cierre documental final de T042.

@@ -13,6 +13,7 @@ en `tareas/`; abrir solo las fichas necesarias para el trabajo actual.
 
 ## En proceso
 
+- [T044 - Restaurar historico app en publicacion incremental](tareas/T044_restaurar_historico_app_en_publicacion_incremental.md) - prioridad alta. La publicacion diaria reemplaza el inventario historico por el dia activo; diagnostico estatico registrado y verificacion S3 por metadatos pendiente.
 - [T028 - Pronosticar el volumen diario de clusters con reclamo COM](tareas/T028_pronosticar_y_explicar_volumen_diario_reclamos_com.md) - prioridad alta. El ensayo de dia de semana en la correccion no mejora test de forma estable; resta validar el candidato, definir su contrato operativo e integrarlo en la app sin mezclarlo con el ranking espacial.
 - [T030 - Refactorizar la app operativa Shiny](tareas/T030_refactorizar_app_operativa_shiny.md) - prioridad alta. La app v2 esta desplegada y visible en Cloudera; quedan la lectura barrial y la definicion de metricas territoriales adicionales.
 - [T029 - Explicar los dias con alta afectacion territorial COM](tareas/T029_explicar_dias_alta_afectacion_territorial_com.md) - prioridad media. El bootstrap conjunto del cuadratico completo respalda la curvatura y el signo negativo de atraso por cambio; el cambio lineal y NBI no quedan estables y resta decidir la especificacion final.

@@ -43,6 +43,15 @@ publicacion externo y no debe recalcular dentro de Shiny.
    compartidos y la extension historica. Falta una regresion integral que cree
    una segunda publicacion y exija conservar dias, serie y detalle de la
    primera.
+8. `rf_pipeline_publication_matches()` considera idempotente una publicacion si
+   coincide su procedencia. No comprueba `history_days`, continuidad de fechas
+   ni presencia de una serie cerrada; por eso una publicacion sin historico
+   puede quedar aceptada como `sin_cambios`.
+9. `reconstruir_historico_app.R` no es seguro para ejecutar sin cambios sobre
+   el almacen actual: todavia usa `rf_publish_version()` y
+   `rf_activate_version()`, correspondientes al contrato legacy. La app activa
+   usa manifiestos compartidos y debe publicarse/activarse con
+   `rf_publish_shared_app_version()` y `rf_activate_shared_app_version()`.
 
 ## Hipotesis Sobre El Estado S3
 
@@ -64,18 +73,20 @@ No descargar Parquet ni ejecutar reconstrucciones para este diagnostico.
    historica convertida.
 2. Agregar una prueba de dos publicaciones consecutivas que falle si la
    segunda pierde fechas o series previas.
-3. Separar explicitamente dos caminos:
+3. Adaptar primero `reconstruir_historico_app.R` al contrato compartido actual;
+   no usar su activacion legacy contra el prefijo S3 vigente.
+4. Separar explicitamente dos caminos:
    - actualizacion diaria: extender la publicacion activa con un bloque
      contiguo mediante `rf_extend_app_publication()`;
    - puesta al dia excepcional: reconstruir desde la semilla validada hasta el
      corte requerido fuera de Shiny.
-4. Publicar una version reparada nueva sin reemplazar objetos existentes y sin
+5. Publicar una version reparada nueva sin reemplazar objetos existentes y sin
    borrar las versiones actuales.
-5. Validar antes de activar: continuidad de fechas, inventario, objetos S3,
+6. Validar antes de activar: continuidad de fechas, inventario, objetos S3,
    serie cerrada no vacia, detalle COM/ZL y lectura de la app.
-6. Activar al final y conservar rollback a
+7. Activar al final y conservar rollback a
    `app_20261214_36f1043ec53c`.
-7. Reemplazar el mensaje legacy de `APP_HISTORICO_PATH` por uno que mencione la
+8. Reemplazar el mensaje legacy de `APP_HISTORICO_PATH` por uno que mencione la
    ausencia de serie en la publicacion activa.
 
 ## Criterio De Finalizacion
@@ -92,7 +103,7 @@ No descargar Parquet ni ejecutar reconstrucciones para este diagnostico.
 
 - No borrar ni sobrescribir las publicaciones actuales.
 - No ejecutar `reconstruir_historico_app.R` hasta confirmar la semilla y el
-  rango por metadatos.
+  rango por metadatos y adaptarlo al contrato compartido.
 - No asumir que `APP_HISTORICO_PATH` resuelve el problema: la variable no se
   usa en el lector vigente.
 - Evitar descargas masivas; inspeccionar primero manifiestos JSON y

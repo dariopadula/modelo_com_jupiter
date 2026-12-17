@@ -108,3 +108,47 @@ No descargar Parquet ni ejecutar reconstrucciones para este diagnostico.
   usa en el lector vigente.
 - Evitar descargas masivas; inspeccionar primero manifiestos JSON y
   `publicacion.rds` pequeno.
+
+## Punto Exacto De Reanudacion
+
+Estado conocido al cerrar el 2026-12-16:
+
+- publicacion activa: `app_20261214_36f1043ec53c`;
+- semilla historica candidata:
+  `app_observados_20261006_5fb7f03614ea`;
+- rollback ya probado contra `app_20261130_94eccde57f65` y luego restaurado;
+- lector app confirmado para el corte operativo 2026-12-14;
+- falla pendiente: no aparecen dias historicos y Evaluacion temporal queda
+  vacia;
+- diagnostico estatico: la publicacion diaria reemplaza el inventario logico
+  historico por uno de un solo dia;
+- no hay evidencia de borrado de objetos fisicos historicos en S3.
+
+Primer paso de la proxima sesion:
+
+1. Hacer `git pull` en Cloudera y comprobar que el commit `23d277e` este
+   incluido.
+2. Leer solamente los manifiestos compartidos de la publicacion activa y de la
+   semilla candidata. Informar para cada una: `publication_id`,
+   `operational_day`, cantidad de dias COM/ZL en `history_days`, cantidad de
+   archivos por rol, rutas de serie y SHA-256 del manifiesto.
+3. Descargar unicamente el objeto pequeno `publicacion.rds` de ambas versiones
+   para comparar `dates`, `days_validation`, `detail_rows` y `provenance`.
+4. Detenerse y presentar el resultado antes de modificar codigo, publicar o
+   activar una version.
+
+Decisiones que deben tomarse despues de ese control:
+
+- confirmar cual publicacion es la semilla historica valida;
+- definir el rango contiguo que debe extenderse hasta 2026-12-14;
+- adaptar escritor, reconstruccion y pruebas al contrato compartido;
+- generar una version nueva sin activar automaticamente;
+- validar la version nueva y activar solamente con confirmacion explicita.
+
+No ejecutar en el primer paso:
+
+- el pipeline operativo;
+- `reconstruir_historico_app.R`;
+- descargas de Parquet;
+- borrados, sobrescrituras o cambios de `current.json`;
+- la aplicacion Shiny.
